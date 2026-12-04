@@ -51,6 +51,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Console Spectre refondue sur les données du dashboard : bandeau d'état (pilote, surveillance, sessions, échecs) et menu **Accueil**, **Mes courses**, **Options**, **Quitter**. L'Accueil et Mes courses reprennent les calculs du dashboard (ventilation par catégorie en colonnes, filtres Circuit et Catégorie) ; les Options permettent de changer le dossier des résultats (rechargement immédiat), le pilote principal, les fusions de pilotes, le démarrage automatique de la surveillance et les réglages du log. Les nouveaux imports sont signalés au retour au menu, sans casser l'affichage des menus.
 
 ### Changed
+- Dépendances NuGet : mise à jour des paquets applicatifs, de test et de benchmark vers leurs dernières versions disponibles.
 - Détail des courses : le lien « Analyse tour par tour de … → » sous le déroulé de la course devient un bouton **🔬 Analyse tour par tour**, à droite des réglages du déroulé ; le pilote suivi est rappelé en info-bulle.
 - Suppression de la **console Spectre.Console** (`LMU-DeltaRacing.Console`), qui ne reprenait que l'Accueil, Mes courses et les Options : le dashboard est désormais la seule interface. Un terminal rend mal les graphiques, les tableaux larges et la navigation entre pages, et chaque vue devait être écrite deux fois. Supprimés avec elle : ses tests, sa spécification, l'événement `DashboardDataService.LiveImportCompleted`, l'instrumentation `ApplicationTelemetry` de l'import (plus aucun lecteur, sans effet mesurable : `docs/benchmarks/suppression-console-2026-11.md`) et les paquets Spectre.Console et OpenTelemetry. L'installeur, qui ne distribuait que le dashboard, ne change pas.
 - Détail des courses : les temps des secteurs sont affichés sans couleur, le jaune et le violet étant peu lisibles ; le meilleur secteur de la classe est en gras, les écarts gardent le vert et le rouge. Analyse tour par tour : temps et écarts des tableaux sans couleur.
@@ -94,6 +95,9 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Parser XML en flux (`XmlReader`) : le journal d'événements de la session (`Stream`), qui fait l'essentiel d'un fichier de course, n'est plus chargé en mémoire. Parsing des 342 fichiers de démonstration : 294 ms → 145 ms, allocations 165 Mo → 32 Mo.
 - Chargement initial : les fichiers sont analysés en parallèle (progression et échecs toujours rapportés dans l'ordre des fichiers) et les fusions de pilotes ne sont plus réappliquées après chaque fichier, ce qui rendait le chargement quadratique. Chargement des 342 fichiers : 413 ms → 96 ms ; 1 710 fichiers avec 2 fusions : 4,5 s → 0,5 s.
 - Progression : le graphique n'est plus recalculé au survol des points. Options : les sessions communes des fusions sont comptées une fois par changement d'état, et non à chaque affichage. Fréquences des pilotes : 16 Mo → 0,45 Mo alloués sur 10 400 sessions.
+
+### Security
+- Workflow de release : version d'Inno Setup fixée et permissions limitées au nécessaire.
 
 ---
 
