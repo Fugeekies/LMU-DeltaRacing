@@ -14,7 +14,7 @@ on:
           - Patch
 
 permissions:
-  contents: write # Requis pour créer le tag Git et publier la release automatiquement
+  contents: read
   actions: read # SignPath lit le job et télécharge les artefacts à signer avec ce jeton
 
 # Two releases started in a row would compute the same next version from the same latest tag.
@@ -126,7 +126,7 @@ jobs:
           output-artifact-directory: publish_output
 
       - name: Install Inno Setup
-        run: choco install innosetup --no-progress --yes
+        run: choco install innosetup --version=6.7.1 --no-progress --yes --source=https://community.chocolatey.org/api/v2/
 
       - name: Build installer
         shell: pwsh
@@ -170,6 +170,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      actions: read
 
     steps:
       - name: Checkout repository
