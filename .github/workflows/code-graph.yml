@@ -22,4 +22,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: Fugeekies/CI-Tools/code-graph@86c3468352d35fe97fa1fabac88d89a9f2b97586a843cd7251c20a7fa5eb44bb
+      - uses: Fugeekies/CI-Tools/code-graph@60ae3a376c73a05108408af29bcd9ab6fd20dc6b7287e8958aec69d95ab3ba85
