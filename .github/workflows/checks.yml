@@ -1,9 +1,9 @@
-# Shared checks of Fugeekies/CI-Tools: secrets in the whole history and errors in the workflows.
+# Shared checks of Fugeekies/CI-Tools: secrets in the whole history, errors in the workflows, pull request title.
 name: Checks
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
 
@@ -18,3 +18,5 @@ jobs:
   checks:
     if: github.event_name == 'push' || !github.event.pull_request.draft
     uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+    with:
+      pr-title: true

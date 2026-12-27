@@ -1,0 +1,29 @@
+#!/bin/sh
+# Hook Git générique de CI-Tools : https://github.com/Fugeekies/CI-Tools
+# Copié dans le dossier .githooks d'un projet. Le modifier dans CI-Tools, pas dans le projet.
+# Vérifie la première ligne du message : https://www.conventionalcommits.org/fr/v1.0.0/
+
+# La même expression est dans .github/workflows/checks.yml.
+norme='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()]+\))?!?: [^ ]'
+
+# Première ligne utile : Git ajoute des lignes vides et des commentaires dans l'éditeur.
+titre=$(grep -v '^#' "$1" | grep -m 1 '[^[:space:]]')
+
+case "$titre" in
+  # Message vide : Git arrête déjà le commit.
+  "") exit 0 ;;
+  # Messages écrits par Git lui-même.
+  "Merge "* | "Revert "* | "Reapply "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+
+if printf '%s\n' "$titre" | grep -qE "$norme"; then exit 0; fi
+
+cat >&2 <<FIN
+commit-msg : le message ne suit pas la norme Conventional Commits.
+  Reçu    : $titre
+  Attendu : type(portée facultative): description
+  Exemple : fix(widget): corrige la date du jour
+  Types   : feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+Commit arrêté. Pour passer outre : git commit --no-verify
+FIN
+exit 1

@@ -1,0 +1,47 @@
+#!/bin/sh
+# Hook Git générique de CI-Tools : https://github.com/Fugeekies/CI-Tools
+# Copié dans le dossier .githooks d'un projet. Le modifier dans CI-Tools, pas dans le projet.
+# Il ne regarde que ce qui va être commité, donc il reste rapide.
+
+LC_ALL=C
+export LC_ALL
+echec=0
+
+# 1. Secrets. Mêmes exceptions que la CI : .gitleaks.toml et .gitleaksignore.
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose .; then
+    echo "pre-commit : gitleaks a échoué ou a trouvé un secret (détail ci-dessus)." >&2
+    echec=1
+  fi
+else
+  echo "pre-commit : gitleaks n'est pas installé, les secrets ne peuvent pas être cherchés." >&2
+  echo "  Windows : winget install --id Gitleaks.Gitleaks" >&2
+  echo "  macOS : brew install gitleaks" >&2
+  echec=1
+fi
+
+# 2. Conflits de fusion oubliés.
+conflits=$(git -c core.whitespace=-trailing-space,-space-before-tab diff --cached --check | grep 'leftover conflict marker')
+if [ -n "$conflits" ]; then
+  echo "pre-commit : conflit de fusion non résolu." >&2
+  echo "$conflits" >&2
+  echec=1
+fi
+
+# 3. Fichiers trop gros. Limite en Mo, modifiable : git config hooks.maxFileSizeMB 20
+limite=$(git config --type=int hooks.maxFileSizeMB || echo 5)
+gros=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR |
+  while IFS= read -r fichier; do
+    taille=$(git cat-file -s ":$fichier" 2>/dev/null) || continue
+    if [ "$taille" -gt $((limite * 1024 * 1024)) ]; then echo "  $fichier"; fi
+  done)
+if [ -n "$gros" ]; then
+  echo "pre-commit : fichier de plus de $limite Mo." >&2
+  echo "$gros" >&2
+  echec=1
+fi
+
+if [ "$echec" -ne 0 ]; then
+  echo "Commit arrêté. En cas de fausse alerte : git commit --no-verify" >&2
+fi
+exit "$echec"

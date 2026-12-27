@@ -32,6 +32,17 @@ Le dashboard est en cinq langues (proposition : [`propositions/interface-multili
 - **Installeur :** `scripts/installer.iss` est en cinq langues (fichiers de messages d'Inno Setup) et écrit la langue choisie dans `LMU:Language` à la première installation.
 - **Guide d'utilisation :** une page par sujet et par langue dans `docs/guide/<langue>/`, qui cite les libellés de l'écran dans sa langue ; `UserGuideTests` vérifie que les cinq langues ont les mêmes pages et des liens valides.
 
+## Hooks Git
+
+`.githooks/` contient deux hooks copiés depuis [CI-Tools](https://github.com/Fugeekies/CI-Tools#hooks), à modifier là-bas. `pre-commit` arrête un commit qui contient un secret, un conflit de fusion oublié ou un fichier de plus de 5 Mo. `commit-msg` vérifie que le message suit [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/), par exemple `fix: corrige la date`. La CI applique la même norme au titre des PR.
+
+À activer sur chaque PC :
+
+1. Une fois par PC : `winget install -e --id Gitleaks.Gitleaks`
+2. Après chaque clone, à la racine du dépôt : `git config core.hooksPath .githooks`
+
+En cas de fausse alerte : `git commit --no-verify`.
+
 ## Commandes
 
 - `dotnet build`
