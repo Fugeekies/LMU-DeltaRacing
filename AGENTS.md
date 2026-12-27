@@ -67,6 +67,10 @@ Vérifiés sur `assets/Results` ; s'appuyer dessus plutôt que les redéduire :
   - `Score` : `Nom(id) lap=N point=P t=.. et=..`, avec `lap` en base 0 : `point=1` donne `s1`, `point=2` donne `s2`, et `point=0` clôt le tour (dernier secteur ou temps du tour, non distingué).
   - `Sector` : dégâts (`reports new suspension damage`, `engine`) et records (`set new best for sector N`) malgré son nom. Les avertissements `TrackLimits` sont datés après coup : ne pas en déduire un secteur. `Sent` : messages (`"Nom" has taken the wheel.`). `ChatMessage` : contenu retiré des fixtures.
 
+## Graphe du code
+
+La branche [`code-graph`](https://github.com/Fugeekies/LMU-DeltaRacing/tree/code-graph), générée à chaque changement de `main`, donne les diagrammes des modules (`README.md`) et, pour chaque fichier, ce qu'il déclare (`declares`), utilise (`uses`) et ce qui l'utilise (`used_by`). Avant de modifier du code partagé, chercher ce qui en dépend : `git fetch origin code-graph`, puis `git show FETCH_HEAD:code-graph.json | grep "NomCherché"`. L'analyse est textuelle et date du dernier `main` : vérifier dans le code. Ne jamais modifier cette branche à la main.
+
 ## Règles Git & PR
 
 - **Jamais de commit direct sur `main`** : branche dédiée (`feature/…`, `fix/…`), puis PR.
