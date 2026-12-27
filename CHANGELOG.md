@@ -10,6 +10,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Added
+- Graphe du code (modules, dossiers, dépendances entre fichiers) publié automatiquement sur la branche `code-graph` à chaque changement de `main`, et signalé aux agents IA dans `AGENTS.md`.
 - Skills et agents communs (`shared-*`) pour Claude Code et GitHub Copilot, copiés depuis AI-Tools dans `.claude` : préparer une PR, mettre à jour les dépendances, préparer une version, relire le code, vérifier la documentation.
 - Signature de code (SignPath Foundation) préparée : section « Code signing policy » du README (rôles, déclaration de confidentialité), liée depuis la page de présentation ; le workflow de release signe l’exécutable puis l’installeur dès que la variable `SIGNPATH_ORGANIZATION_ID` est définie (sinon, release non signée comme avant) ; nom de produit `LMU-DeltaRacing` dans les métadonnées de l’exécutable.
 - Page de présentation en anglais publiée sur GitHub Pages (`site/`, workflow `pages.yml`) : description, fonctions, captures et téléchargement, avec image d’aperçu pour les liens partagés et `sitemap.xml` pour Google Search Console.

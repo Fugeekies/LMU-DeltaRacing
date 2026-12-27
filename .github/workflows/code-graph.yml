@@ -1,0 +1,25 @@
+# Dependency graph of the code, rebuilt after every change of main by Fugeekies/CI-Tools
+# and published on the code-graph branch (main is protected and stays untouched).
+name: Code graph
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: code-graph
+  cancel-in-progress: true
+
+# Write access only serves to push the code-graph branch.
+permissions:
+  contents: write
+
+jobs:
+  graph:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: Fugeekies/CI-Tools/code-graph@60ae3a376c73a05108408af29bcd9ab6fd20dc6b7287e8958aec69d95ab3ba85
