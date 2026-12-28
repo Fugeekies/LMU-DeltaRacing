@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using LMU_DeltaRacing.Application.Services;
 using LMU_DeltaRacing.Infrastructure.Parsing;
 using LMU_DeltaRacing.Infrastructure.Persistence;
@@ -18,31 +17,22 @@ namespace LMU_DeltaRacing.Benchmarks;
 /// </summary>
 internal static class ImportPipelineBenchmark
 {
-    private static readonly int[] DirectoryCopies = [1, 5];
-
-    public static string Run()
+    /// <summary>
+    /// Measures the parsing, then the import of the real files repeated <paramref name="directoryCopies"/> times.
+    /// </summary>
+    public static IReadOnlyList<BenchmarkSection> Run(IReadOnlyList<int> directoryCopies)
     {
-        var output = new StringBuilder();
         var files = FixtureSessions.Files;
-        output.AppendLine("## Chaîne d'import sur les fichiers réels");
-        output.AppendLine();
-        output.AppendLine(
-            $"Mesures sur les {files.Count} fichiers XML anonymisés de `assets/Results` " +
-            "(essais, qualifications et courses, jusqu'à 280 Ko par fichier). " +
-            "Chaque opération est préchauffée, puis la médiane et le meilleur temps de plusieurs exécutions sont retenus. " +
-            "Les allocations comptent tous les threads.");
-        output.AppendLine();
-
-        AppendParsing(output, files);
-        AppendImport(output, files);
-        return output.ToString();
+        return [MeasureParsing(files), .. directoryCopies.Select(copies => MeasureImport(files, copies))];
     }
 
-    private static void AppendParsing(StringBuilder output, IReadOnlyList<string> files)
+    private static BenchmarkSection MeasureParsing(IReadOnlyList<string> files)
     {
         var parser = new XmlResultParser();
         var contents = files.Select(File.ReadAllBytes).ToArray();
-        var table = new BenchmarkTable("Fichier");
+        var section = new BenchmarkSection(
+            "Parsing des fichiers réels",
+            $"Les {files.Count} fichiers XML anonymisés de `assets/Results` (essais, qualifications et courses), lus en mémoire avant les mesures.");
 
         foreach (var (label, suffix) in new[] { ("Essais", "P"), ("Qualification", "Q"), ("Course", "R") })
         {
@@ -53,51 +43,43 @@ internal static class ImportPipelineBenchmark
                 .ToArray();
             var median = ofType[ofType.Length / 2];
             var largest = ofType[^1];
-            table.Measure(FormatSize(median.Bytes.Length), $"Parsing d'un fichier {label} médian", () => Parse(parser, median.Bytes), 20, 51);
-            table.Measure(FormatSize(largest.Bytes.Length), $"Parsing du plus gros fichier {label}", () => Parse(parser, largest.Bytes), 20, 51);
+            section.Measure($"Fichier {label} médian ({FormatSize(median.Bytes.Length)})", () => Parse(parser, median.Bytes), 20, 51);
+            section.Measure($"Plus gros fichier {label} ({FormatSize(largest.Bytes.Length)})", () => Parse(parser, largest.Bytes), 20, 51);
         }
 
-        table.Measure(
-            FormatSize(contents.Sum(bytes => (long)bytes.Length)),
-            $"Parsing des {files.Count} fichiers en mémoire (séquentiel)",
-            () => contents.Sum(bytes => Parse(parser, bytes)));
-
-        output.AppendLine("### Parsing XML");
-        output.AppendLine();
-        table.AppendTo(output);
+        section.Measure(
+            $"Les {files.Count} fichiers, l'un après l'autre ({FormatSize(contents.Sum(bytes => (long)bytes.Length))})",
+            () => contents.Sum(bytes => Parse(parser, bytes)),
+            iterations: 10);
+        return section;
     }
 
-    private static void AppendImport(StringBuilder output, IReadOnlyList<string> files)
+    private static BenchmarkSection MeasureImport(IReadOnlyList<string> files, int copies)
     {
-        var table = new BenchmarkTable("Fichiers");
-        foreach (var copies in DirectoryCopies)
+        var fileCount = (files.Count * copies).ToString("N0", CultureInfo.InvariantCulture);
+        var section = new BenchmarkSection(
+            $"Import depuis le disque, {fileCount} fichiers",
+            "« Chargement complet » mesure `DashboardDataService` du démarrage jusqu'à la fin de l'import initial " +
+            "(liste des fichiers, import, fusions, fréquences des pilotes), sans surveillance." +
+            (copies == 1 ? string.Empty : $" Les fichiers réels sont dupliqués {copies} fois, avec un lieu propre à chaque copie, pour simuler un historique plus long."));
+        // A long history takes seconds per run: fewer runs.
+        var iterations = copies == 1 ? 10 : 5;
+        var directory = CreateResultsDirectory(files, copies);
+        try
         {
-            var directory = CreateResultsDirectory(files, copies);
-            try
-            {
-                var fileCount = files.Count * copies;
-                var scale = fileCount.ToString("N0", CultureInfo.InvariantCulture);
-                var paths = Directory.GetFiles(directory, "*.xml");
-                table.Measure(scale, "Import disque fichier par fichier, sans essais", () => ImportSequentially(paths, importPractice: false), 1, 3);
-                table.Measure(scale, "Chargement complet du service, sans essais", () => LoadDashboardAsync(directory, importPractice: false), 1, 3);
-                table.Measure(scale, "Chargement complet du service, avec essais", () => LoadDashboardAsync(directory, importPractice: true), 1, 3);
-                table.Measure(scale, "Chargement complet du service, sans essais, 2 fusions", () => LoadDashboardAsync(directory, importPractice: false, withMerges: true), 1, 3);
-                table.Measure(scale, "Chargement complet du service, sans essais, journal JSON (Debug)", () => LoadDashboardAsync(directory, importPractice: false, withLog: true), 1, 3);
-            }
-            finally
-            {
-                Directory.Delete(directory, recursive: true);
-            }
+            var paths = Directory.GetFiles(directory, "*.xml");
+            section.Measure("Import fichier par fichier, sans essais", () => ImportSequentially(paths, importPractice: false), 1, iterations);
+            section.Measure("Chargement complet, sans essais", () => LoadDashboardAsync(directory, importPractice: false), 1, iterations);
+            section.Measure("Chargement complet, avec essais", () => LoadDashboardAsync(directory, importPractice: true), 1, iterations);
+            section.Measure("Chargement complet, sans essais, 2 fusions", () => LoadDashboardAsync(directory, importPractice: false, withMerges: true), 1, iterations);
+            section.Measure("Chargement complet, sans essais, journal JSON (Debug)", () => LoadDashboardAsync(directory, importPractice: false, withLog: true), 1, iterations);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
         }
 
-        output.AppendLine("### Import depuis le disque");
-        output.AppendLine();
-        output.AppendLine(
-            "« Chargement complet » mesure `DashboardDataService` du démarrage jusqu'à la fin de l'import initial " +
-            "(liste des fichiers, import, fusions, fréquences des pilotes), sans surveillance. " +
-            "Au-delà d'une copie, les fichiers réels sont dupliqués, avec un lieu propre à chaque copie, pour simuler un historique plus long.");
-        output.AppendLine();
-        table.AppendTo(output);
+        return section;
     }
 
     private static int Parse(XmlResultParser parser, byte[] content)

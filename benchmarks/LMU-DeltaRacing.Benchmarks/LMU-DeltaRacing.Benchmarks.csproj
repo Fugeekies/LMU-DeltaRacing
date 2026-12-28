@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="BenchmarkYears" Value="$(BenchmarkYears)" />
-    <AssemblyMetadata Include="PerformanceReportDirectory" Value="$(MSBuildProjectDirectory)\artifacts" />
+    <AssemblyMetadata Include="MeasuresDirectory" Value="$(MSBuildProjectDirectory)\artifacts" />
     <AssemblyMetadata Include="ResultsDirectory" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\assets\Results'))" />
   </ItemGroup>
 

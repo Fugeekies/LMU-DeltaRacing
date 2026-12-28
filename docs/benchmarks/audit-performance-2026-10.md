@@ -1,6 +1,6 @@
 # Audit de performance — octobre 2026
 
-Comparaison des mesures avant et après l'audit du code (parser en flux, import parallèle, calculs des vues). Les deux séries ont été mesurées sur la même machine (Windows 10, 8 processeurs logiques, .NET 10.0.14, configuration Release) avec les benchmarks de `benchmarks/LMU-DeltaRacing.Benchmarks` ; le rapport complet est dans [performance-report.md](../../benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/performance-report.md).
+Comparaison des mesures avant et après l'audit du code (parser en flux, import parallèle, calculs des vues). Les deux séries ont été mesurées sur la même machine (Windows 10, 8 processeurs logiques, .NET 10.0.14, configuration Release) avec les benchmarks de `benchmarks/LMU-DeltaRacing.Benchmarks` ; le rapport complet est dans [2026-11-10-rapport-general.md](2026-11-10-rapport-general.md).
 
 Les durées sont des médianes. Elles reflètent cette machine et ne garantissent pas les performances ailleurs.
 

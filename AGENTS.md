@@ -11,7 +11,8 @@ dotnet build LMU-DeltaRacing.slnx
 dotnet test tests/LMU-DeltaRacing.Tests/LMU-DeltaRacing.Tests.csproj
 dotnet test tests/LMU-DeltaRacing.Tests/LMU-DeltaRacing.Tests.csproj --filter "FullyQualifiedName~MyRacesPresentationTests"
 dotnet run --project src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj        # ouvre le navigateur sur deltaracing.localhost:<port aléatoire> (serveur limité à 127.0.0.1)
-dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2   # benchmarks (long, éviter sauf demande)
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Short"   # benchmarks, série courte (celle de la CI)
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Load"   # série longue (éviter sauf demande)
 dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"   # calculs des vues seuls (TestCategory=Import : chaîne d'import)
 dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 -o publish_output
 ```
@@ -28,7 +29,7 @@ dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:Pu
 | `src/LMU-DeltaRacing.Presentation` | Code métier des vues, séparé des composants Razor pour être testé sans l'UI. `Services/DashboardDataService` (hosted service : import initial, watcher, état partagé via `StateChanged`), `DashboardSettingsStore` (écriture des réglages), `RaceNotesStore` (notes de course), `ResultsDirectoryResolver`. Calculs des vues dans `Models/*Presentation.cs`. |
 | `src/LMU-DeltaRacing.UI` | Blazor Server : composants Razor, `WindowsFolderPicker`, géométrie du graphique Progression (`ProgressionChartLayout`), vérification de la dernière release (`UpdateCheckService`, version dans `ApplicationVersion`). |
 | `tests/LMU-DeltaRacing.Tests` | MSTest + FluentAssertions, organisés par projet (`Application/`, `Infrastructure/`, `Presentation/`, `UI/`), plus `Documentation/` (cohérence du guide utilisateur). |
-| `benchmarks/LMU-DeltaRacing.Benchmarks` | Parser (synthétique et fichiers réels), chargement complet, calculs de chaque page ×1/×10/×50 ; rapport dans `artifacts/performance-report.md`. |
+| `benchmarks/LMU-DeltaRacing.Benchmarks` | Parser (synthétique et fichiers réels), chargement complet, calculs de chaque page ×1/×10/×50 ; mesures dans `artifacts/mesures-<série>.json`, au format commun de CI-Tools (`benchmark-report`). |
 | `scripts/` | `installer.iss` (Inno Setup), `Prepare-PackageAssets.ps1` (anonymisation des fixtures), `Repair-StreamNames.ps1` (noms du `Stream` des fixtures), `Test-PublishedApp.ps1`. |
 | `docs/` | Guide utilisateur `guide/<langue>/` (en, fr, de, it, es), `COTE_PILOTE.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `UI_DESIGN_SPEC.md`, maquettes `UISpec/*.template.md`, `benchmarks/`. |
 | `site/` | Page de présentation publiée sur GitHub Pages (`fugeekies.github.io/LMU-DeltaRacing`) par `.github/workflows/pages.yml`, en anglais : seul ce dossier est publié. Captures du tableau de bord sur les fixtures anonymisées, image d'aperçu `social-preview.png` (1280×640), `sitemap.xml`. |
@@ -78,7 +79,7 @@ La branche [`code-graph`](https://github.com/Fugeekies/LMU-DeltaRacing/tree/code
 - Une modification terminée (build sans avertissement, tests verts) est committée et poussée sur sa branche sans attendre de demande, sauf si l'utilisateur précise « sans commiter ». Une nouvelle évolution part sur sa propre branche, avec une PR en brouillon.
 - **PR créées en brouillon** (`gh pr create --draft`) : la CI (`ci.yml`) ignore les brouillons, ce qui évite un run à chaque commit pendant le travail. Passer la PR en « Ready for review » (`gh pr ready`) quand elle est terminée, ce qui lance la CI, puis attendre qu'elle soit verte avant d'annoncer la PR prête.
 - Toute PR touchant `src/`, `tests/`, la configuration ou les fonctionnalités met à jour `CHANGELOG.md` sous `## [Unreleased]`, catégories Keep a Changelog : `Added`, `Changed`, `Fixed`, `Performance`, `Security`. Entrées en français, concises, orientées utilisateur/développeur.
-- Toute PR modifiant le parser ou le moteur d'import committe un rapport de benchmark Markdown à jour.
+- La série courte des benchmarks tourne dans la CI de chaque PR prête, rapport dans le résumé du run : rien à committer. Seule une PR qui **vise les performances** committe un rapport, `docs/benchmarks/AAAA-MM-JJ-sujet.md`, avec l'avant et l'après mesurés à la suite sur la même machine (décision du 28/12/2026, `docs/DEVELOPMENT.md`).
 
 ## Méthode de travail
 
