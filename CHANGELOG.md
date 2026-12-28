@@ -55,6 +55,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- CI : les notes de version, le tag et la release sont créés par l'action commune `publish-release` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/publish-release). Leur contenu ne change pas.
 - CI : le calcul de la prochaine version de la release vient de l'action commune `next-version` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/next-version). Le numéro obtenu ne change pas.
 - Dépendances NuGet : mise à jour des paquets applicatifs, de test et de benchmark vers leurs dernières versions disponibles.
 - Détail des courses : le lien « Analyse tour par tour de … → » sous le déroulé de la course devient un bouton **🔬 Analyse tour par tour**, à droite des réglages du déroulé ; le pilote suivi est rappelé en info-bulle.
