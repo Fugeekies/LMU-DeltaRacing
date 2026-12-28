@@ -16,30 +16,8 @@ permissions:
   pages: write
   id-token: write
 
-# One deployment at a time; a newer one replaces a deployment that has not started yet.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
+# Pinned to a commit: this workflow can change the public site. It already runs one deployment at a time:
+# no `concurrency` here, the two would block each other.
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  pages:
+    uses: Fugeekies/CI-Tools/.github/workflows/pages.yml@a63b4a844059229951a318fc30feb61b96407c25c7a592c904fbb7425cd316ec
