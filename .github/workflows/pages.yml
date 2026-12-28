@@ -20,4 +20,4 @@ permissions:
 # no `concurrency` here, the two would block each other.
 jobs:
   pages:
-    uses: Fugeekies/CI-Tools/.github/workflows/pages.yml@a63b4a844059229951a318fc30feb61b96407c25c7a592c904fbb7425cd316ec
+    uses: Fugeekies/CI-Tools/.github/workflows/pages.yml@688b8cabed77a744684959cc09a51f391a594e155778ce00dea360341faa62d6

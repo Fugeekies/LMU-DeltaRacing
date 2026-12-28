@@ -10,4 +10,4 @@ Ihr Niveau gegenüber den Fahrern, denen Sie begegnen, gemessen mit einer **Elo-
 
 Alle beginnen bei 1 500; in Ihren ersten 5 Rennen bewegt sich die Wertung doppelt so schnell und Sie sind noch nicht eingestuft. Nur Rennen zählen. Die Wertung wird nur aus Ihren eigenen Dateien berechnet: Sie ist nicht die offizielle Rangliste von LMU.
 
-👉 Ausführliche Regeln mit Beispielen, auf Französisch: [La Cote pilote, expliquée](../../COTE_PILOTE.md).
+👉 Ausführliche Regeln mit Beispielen, auf Französisch: [La Cote pilote, expliquée](../../domain/driver-rating.md).

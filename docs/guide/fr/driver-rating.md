@@ -10,4 +10,4 @@ Votre niveau face aux pilotes que vous croisez, mesuré par une **cote Elo**, co
 
 Tout le monde part de 1 500 ; pendant vos 5 premières courses, la cote bouge deux fois plus vite et vous n'êtes pas encore classé. Seules les courses comptent. La cote est calculée sur vos seuls fichiers : ce n'est pas le classement officiel de LMU.
 
-👉 Règles de calcul détaillées, avec des exemples : [La Cote pilote, expliquée](../../COTE_PILOTE.md).
+👉 Règles de calcul détaillées, avec des exemples : [La Cote pilote, expliquée](../../domain/driver-rating.md).

@@ -10,4 +10,4 @@ Your level against the drivers you meet, measured by an **Elo rating**, as in ch
 
 Everyone starts at 1,500; during your first 5 races, the rating moves twice as fast and you are not ranked yet. Only races count. The rating is computed from your own files only: it is not LMU's official ranking.
 
-👉 Detailed rules with examples, in French: [La Cote pilote, expliquée](../../COTE_PILOTE.md).
+👉 Detailed rules with examples, in French: [La Cote pilote, expliquée](../../domain/driver-rating.md).

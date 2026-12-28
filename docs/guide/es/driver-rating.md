@@ -10,4 +10,4 @@ Tu nivel frente a los pilotos con los que coincides, medido con un **rating Elo*
 
 Todos empiezan en 1500; en tus 5 primeras carreras el rating se mueve el doble de rápido y aún no estás clasificado. Solo cuentan las carreras. El rating se calcula solo con tus archivos: no es la clasificación oficial de LMU.
 
-👉 Reglas detalladas con ejemplos, en francés: [La Cote pilote, expliquée](../../COTE_PILOTE.md).
+👉 Reglas detalladas con ejemplos, en francés: [La Cote pilote, expliquée](../../domain/driver-rating.md).

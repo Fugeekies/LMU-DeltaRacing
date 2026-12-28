@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeltaRacing.Domain\DeltaRacing.Domain.csproj" />
+    <ProjectReference Include="..\DeltaRacing.Application\DeltaRacing.Application.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RootNamespace>DeltaRacing.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+</Project>

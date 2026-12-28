@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UsesDemoResults>true</UsesDemoResults>
+    <UsesFrenchTexts>true</UsesFrenchTexts>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The JSON settings, as the application reads them. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DeltaRacing.Presentation\DeltaRacing.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-# Shared checks of Fugeekies/CI-Tools: secrets in the whole history, errors in the workflows, pull request title, user guide in five languages.
+# Shared checks of Fugeekies/CI-Tools: secrets in the whole history, errors in the workflows, pull request title, user guide in five languages, links between documents.
 name: Checks
 
 on:
@@ -17,7 +17,8 @@ permissions:
 jobs:
   checks:
     if: github.event_name == 'push' || !github.event.pull_request.draft
-    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v1
+    uses: Fugeekies/CI-Tools/.github/workflows/checks.yml@v2
     with:
       pr-title: true
       guide: docs/guide
+      links: true

@@ -55,7 +55,7 @@ Chaque opération est préchauffée 2 fois ; les résultats sont la médiane de 
 
 ## Chaîne d'import sur les fichiers réels
 
-Mesures sur les 342 fichiers XML anonymisés de `assets/Results` (essais, qualifications et courses, jusqu'à 280 Ko par fichier). Chaque opération est préchauffée, puis la médiane et le meilleur temps de plusieurs exécutions sont retenus. Les allocations comptent tous les threads.
+Mesures sur les 342 fichiers XML anonymisés de `assets/demo-results` (essais, qualifications et courses, jusqu'à 280 Ko par fichier). Chaque opération est préchauffée, puis la médiane et le meilleur temps de plusieurs exécutions sont retenus. Les allocations comptent tous les threads.
 
 ### Parsing XML
 
