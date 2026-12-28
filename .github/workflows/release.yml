@@ -27,7 +27,7 @@ jobs:
     runs-on: windows-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      previous_tag: ${{ steps.version.outputs.previous_tag }}
+      previous_tag: ${{ steps.version.outputs.previous-tag }}
 
     steps:
       - name: Checkout repository
@@ -35,37 +35,20 @@ jobs:
         with:
           fetch-depth: 0 # Tags and history are needed to find the latest version
 
-      - name: Compute next version
-        id: version
+      - name: Check the released branch
         shell: pwsh
         env:
-          BUMP: ${{ inputs.bump }}
           REF: ${{ github.ref }}
         run: |
           if ($env:REF -ne 'refs/heads/main') {
             throw "Releases are published from main only (selected ref: $env:REF)."
           }
 
-          $latest = git tag --list 'v*' --sort=-v:refname |
-            Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+$' } |
-            Select-Object -First 1
-          if ($latest) {
-            $parts = $latest.TrimStart('v').Split('.') | ForEach-Object { [int]$_ }
-          } else {
-            $parts = 0, 0, 0
-          }
-
-          switch ($env:BUMP) {
-            'Majeur' { $parts = ($parts[0] + 1), 0, 0 }
-            'Mineur' { $parts = $parts[0], ($parts[1] + 1), 0 }
-            'Patch'  { $parts = $parts[0], $parts[1], ($parts[2] + 1) }
-            default  { throw "Unknown bump type: $env:BUMP" }
-          }
-
-          $version = $parts -join '.'
-          Write-Host "Latest tag: $(if ($latest) { $latest } else { 'none' }) -> v$version ($env:BUMP)"
-          "version=$version" >> $env:GITHUB_OUTPUT
-          "previous_tag=$latest" >> $env:GITHUB_OUTPUT
+      - name: Compute next version
+        id: version
+        uses: Fugeekies/CI-Tools/next-version@v1
+        with:
+          bump: ${{ inputs.bump }}
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
