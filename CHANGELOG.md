@@ -55,6 +55,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- CI : la page de présentation est publiée par le workflow commun `pages.yml` de [CI-Tools](https://github.com/Fugeekies/CI-Tools#pagesyml), avec des versions d'actions plus récentes. Son contenu ne change pas.
 - CI : les notes de version, le tag et la release sont créés par l'action commune `publish-release` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/publish-release). Leur contenu ne change pas.
 - CI : le calcul de la prochaine version de la release vient de l'action commune `next-version` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/next-version). Le numéro obtenu ne change pas.
 - Dépendances NuGet : mise à jour des paquets applicatifs, de test et de benchmark vers leurs dernières versions disponibles.
