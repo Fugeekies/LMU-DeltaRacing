@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- The anonymized LMU result files, for the test projects that ask for them. -->
+  <ItemGroup Condition="'$(UsesDemoResults)' == 'true'">
+    <Content Include="$(MSBuildThisFileDirectory)..\assets\demo-results\*.xml">
+      <Link>assets\demo-results\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- French texts in the tests of the projects that display some. -->
+  <ItemGroup Condition="'$(UsesFrenchTexts)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)TestAssemblySetup.cs" Link="TestAssemblySetup.cs" />
+  </ItemGroup>
+
+</Project>

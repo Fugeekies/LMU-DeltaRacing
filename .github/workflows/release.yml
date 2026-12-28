@@ -1,4 +1,4 @@
-name: Build and release Windows installer (Manual)
+name: Release
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
 
       - name: Compute next version
         id: version
-        uses: Fugeekies/CI-Tools/next-version@v1
+        uses: Fugeekies/CI-Tools/actions/next-version@v2
         with:
           bump: ${{ inputs.bump }}
 
@@ -58,22 +58,22 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore
 
-      # A release never ships with a red test. The test project only: the solution also holds the long benchmarks.
+      # A release never ships with a red test. The benchmarks of the solution are not started.
       - name: Run unit tests
-        run: dotnet test tests/LMU-DeltaRacing.Tests/LMU-DeltaRacing.Tests.csproj -c Release --no-restore
+        run: dotnet test DeltaRacing.slnx -c Release --no-restore
 
       # The version is displayed by the application and compared with the latest release at startup.
       - name: Publish self-contained dashboard
         shell: pwsh
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
-        run: dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" -o publish_output
+        run: dotnet publish src/DeltaRacing.UI/DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" -o publish_output
 
       - name: Copy committed fallback result assets
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path publish_output/TestAssets -Force | Out-Null
-          Copy-Item -LiteralPath assets/Results -Destination publish_output/TestAssets -Recurse
+          Copy-Item -LiteralPath assets/demo-results -Destination publish_output/TestAssets/Results -Recurse
 
       - name: Verify the published executable
         env:
@@ -115,7 +115,7 @@ jobs:
         shell: pwsh
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
-        run: iscc "/DAppVersion=$env:APP_VERSION" "scripts/installer.iss"
+        run: iscc "/DAppVersion=$env:APP_VERSION" "packaging/windows/installer.iss"
 
       - name: Upload unsigned installer
         id: upload-unsigned-setup
@@ -170,7 +170,7 @@ jobs:
 
       # Pinned to a commit: this action writes to the repository.
       - name: Publish release notes, tag and release
-        uses: Fugeekies/CI-Tools/publish-release@c057fb7a61250f2004eb8b93e8a2891c2822e72c74bb34dbf7e1b2e671ed6bb0
+        uses: Fugeekies/CI-Tools/actions/publish-release@688b8cabed77a744684959cc09a51f391a594e155778ce00dea360341faa62d6
         with:
           tag: v${{ needs.build-installer.outputs.version }}
           previous-tag: ${{ needs.build-installer.outputs.previous_tag }}

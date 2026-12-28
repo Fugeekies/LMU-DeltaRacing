@@ -52,6 +52,6 @@ Every change from an outside contributor is reviewed in a pull request before it
 
 ---
 
-*Developers / Développeurs : [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)*
+*Developers / Développeurs : [docs/development.md](docs/development.md) · [docs/architecture.md](docs/architecture.md)*
 
 *Copyright © 2026 LMU-DeltaRacing — [GNU General Public License v3.0](LICENSE)*

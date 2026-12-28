@@ -1,0 +1,402 @@
+@page "/race-details"
+@inherits DashboardPage
+
+<PageTitle>@T["PageTitle", T["Nav.RaceDetails"]]</PageTitle>
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">@T["RaceDetails.Eyebrow"]</p>
+        <h1>@T["Nav.RaceDetails"]</h1>
+        <p class="page-subtitle">@T["RaceDetails.Subtitle"]</p>
+    </div>
+</section>
+
+<ResultsGate State="State">
+@if (events.Count == 0)
+{
+    <section class="panel empty-state">
+        <span class="empty-icon" aria-hidden="true">○</span>
+        <h3>@T["RaceDetails.EmptyTitle"]</h3>
+        <p>@T["RaceDetails.EmptyText"]</p>
+    </section>
+}
+else
+{
+    var selectedEvent = GetSelectedEvent();
+    var tabs = selectedEvent is null ? [] : GetTabs(selectedEvent);
+    var activeTab = tabs.Contains(selectedTab) ? selectedTab : tabs.FirstOrDefault();
+    var selectedSession = selectedEvent is null ? null : GetSession(selectedEvent, activeTab);
+    RaceDetailsDriverResult[] results = selectedSession is null
+        ? []
+        : [.. RaceDetailsPresentation.CreateResults(selectedSession, State.UserName)];
+    selectedRatedRace = selectedSession is null ? null : ratings.FindRace(selectedSession.Id);
+
+    <section class="panel race-details-panel">
+        <div class="race-details-toolbar">
+            <label class="race-filter race-session-filter">
+                <span>@T["RaceDetails.SelectRace"]</span>
+                <select @bind="selectedEventId" aria-label="@T["RaceDetails.SelectEvent"]">
+                    @foreach (var raceEvent in events)
+                    {
+                        <option value="@raceEvent.Id">@FormatEventLabel(raceEvent)</option>
+                    }
+                </select>
+            </label>
+            @if (selectedEvent is not null)
+            {
+                <div class="session-meta">
+                    <span>@selectedEvent.TrackVenue</span>
+                    @if (!string.Equals(selectedEvent.TrackVenue, selectedEvent.TrackCourse, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="circuit-course">@selectedEvent.TrackCourse</span>
+                    }
+                </div>
+            }
+        </div>
+
+        @* The race tab comes first: it is the result that counts. *@
+        <div class="session-tabs" role="tablist" aria-label="@T["RaceDetails.SessionTabs"]">
+            @foreach (var tab in tabs)
+            {
+                <button type="button"
+                        role="tab"
+                        class="session-tab @(tab == activeTab ? "is-active" : string.Empty)"
+                        aria-selected="@(tab == activeTab ? "true" : "false")"
+                        @onclick="() => selectedTab = tab">
+                    @GetTabLabel(tab, selectedEvent!)
+                </button>
+            }
+        </div>
+
+        @* Above the classification, so that the note stays in view without scrolling a full grid. *@
+        @if (selectedSession is not null)
+        {
+            <RaceNotesPanel Session="selectedSession" UserName="@State.UserName" />
+        }
+
+        @if (selectedRatedRace is { } ratedRace)
+        {
+            var playerChange = ratedRace.Find(State.UserName);
+            <div class="rating-strip" aria-label="@T["RaceDetails.RatingStrip"]">
+                <span class="summary-label">@T["RaceDetails.FieldStrength"]</span>
+                @foreach (var ratedClass in ratedRace.Classes)
+                {
+                    var category = CarCategory.FromCarClass(ratedClass.CarClass);
+                    <span>
+                        <span class="category-badge @CategoryStyle.CssClass(category)">@category</span>
+                        <strong>@DisplayFormat.Rating(ratedClass.FieldStrength)</strong> (@Texts.Plural("Common.Drivers", ratedClass.Drivers.Count))
+                    </span>
+                }
+                @if (playerChange is not null)
+                {
+                    <span>
+                        @T["RaceDetails.YourRating"] <strong>@DisplayFormat.Rating(playerChange.Before) → @DisplayFormat.Rating(playerChange.After)</strong>
+                        (@DisplayFormat.RatingChange(playerChange.Delta)), @T["RaceDetails.ExpectedPlace", DisplayFormat.Average(playerChange.ExpectedRank)]
+                    </span>
+                }
+                <a href="/rating">@T["RaceDetails.RatingLink"]</a>
+            </div>
+        }
+        else if (selectedSession?.Kind == SessionKind.Race)
+        {
+            <div class="rating-strip">
+                <span>@T["RaceDetails.NotRated"]</span>
+            </div>
+        }
+
+        @if (results.Length == 0)
+        {
+            <div class="empty-state race-empty-state">
+                <p>@T["RaceDetails.NoResult"]</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-scroll race-details-scroll">
+                <table class="data-table race-details-table" data-resizable-columns>
+                    <thead>
+                        <tr>
+                            @* Each cell stacks a value and its gap, so the grid fits without horizontal scrolling. *@
+                            <th scope="col">@T["RaceDetails.Pos"]</th>
+                            <th scope="col">@T["RaceDetails.Class"]</th>
+                            <th scope="col">@T["RaceDetails.Driver"] <span class="th-sub">@T["RaceDetails.Car"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.Sector1"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.Sector2"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.Sector3"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.IdealLap"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.BestLap"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.TotalTime"] <span class="th-sub">@T["RaceDetails.Gap"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.Contacts"] <span class="th-sub">@T["RaceDetails.Obstacles"]</span></th>
+                            <th scope="col" class="numeric-cell">@T["RaceDetails.Limits"] <span class="th-sub">@T["RaceDetails.InvalidLaps"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (results.Length > VirtualizationThreshold)
+                        {
+                            <Virtualize Items="results" ItemContent="RenderRow" ItemSize="62" SpacerElement="tr" />
+                        }
+                        else
+                        {
+                            @foreach (var result in results)
+                            {
+                                @RenderRow(result)
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* The story opens on the selected driver: it is the race they came to read. *@
+            @if ((results.FirstOrDefault(result => result.Name == selectedDriver) ?? results.FirstOrDefault(result => result.IsPlayer)) is { } incidentsDriver)
+            {
+                var story = RaceStoryPresentation.Create(selectedSession!, incidentsDriver.Name);
+                <section class="incident-panel" aria-label="@T["RaceDetails.StoryLabel"]">
+                    <div class="incident-panel-heading">
+                        <h3>@(story is null ? T["RaceDetails.IncidentsOf", incidentsDriver.Name] : T["RaceDetails.StoryOf", incidentsDriver.Name])</h3>
+                        @if (selectedDriver is not null)
+                        {
+                            <button type="button" class="incident-close" @onclick="() => selectedDriver = null">@T["Layout.Dismiss"]</button>
+                        }
+                    </div>
+                    @if (story is not null)
+                    {
+                        @* The analysis has its own page: the chart opens it on this race and the followed driver. *@
+                        <RaceStoryChart Session="selectedSession!" Story="story" PlayerName="@State.UserName"
+                                        LapAnalysisLink="@(DriverProfile.FindDriver(selectedSession!, State.UserName) is null ? null : LapAnalysisLink(selectedSession!, incidentsDriver.Name))"
+                                        OnSelectDriver="name => selectedDriver = results.FirstOrDefault(result => string.Equals(result.Name.Trim(), name, StringComparison.OrdinalIgnoreCase))?.Name ?? name" />
+                    }
+                    @if (incidentsDriver.Incidents.Count == 0)
+                    {
+                        <p class="incident-empty">@T["RaceDetails.NoIncident"]</p>
+                    }
+                    else
+                    {
+                        <ol class="incident-list">
+                            @* In a race, the story knows the lap of every incident; LMU only gives it for track limits. *@
+                            @foreach (var (incident, lap) in story is null
+                                ? incidentsDriver.Incidents.Select(incident => (incident, incident.Lap))
+                                : story.Laps.SelectMany(lap => lap.Incidents.Select(incident => (incident, (int?)lap.Number))))
+                            {
+                                <li>
+                                    <span class="incident-time">@DisplayFormat.TotalTime(incident.Elapsed)</span>
+                                    <span class="incident-lap">@(lap is { } number ? T["RaceDetails.LapNumber", number].Value : string.Empty)</span>
+                                    <span>@DrivingConductPresentation.Describe(incident)</span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </section>
+            }
+        }
+
+        <div class="sector-legend" aria-label="@T["RaceDetails.SectorLegend"]">
+            <span>@T["RaceDetails.ClassBestSector"]</span>
+            <span>@T["RaceDetails.SectorNote"]</span>
+        </div>
+    </section>
+}
+
+</ResultsGate>
+
+@code {
+    /// <summary>
+    /// Grids larger than this are virtualized, as required by design-system.md. Smaller grids are
+    /// rendered in full so they appear in the prerendered page without waiting for the browser.
+    /// </summary>
+    private const int VirtualizationThreshold = 40;
+
+    private IReadOnlyList<RaceEvent> events = [];
+    private DriverRatingHistory ratings = DriverRatings.Calculate([]);
+
+    // Set while rendering, so that the rows, rendered by a fragment, find the ratings of the race shown.
+    private RatedRace? selectedRatedRace;
+    private string selectedEventId = string.Empty;
+    private SessionTab selectedTab = SessionTab.Race;
+    private string? selectedDriver;
+
+    /// <summary>
+    /// Gets or sets the event to open, as linked from the home dashboard (<c>?event=</c>).
+    /// </summary>
+    [SupplyParameterFromQuery(Name = "event")]
+    public string? EventId { get; set; }
+
+    /// <summary>
+    /// The session tabs, in display order: the race first because it is the result that counts.
+    /// </summary>
+    private enum SessionTab
+    {
+        Race,
+        Qualifying,
+        Practice
+    }
+
+    protected override void OnParametersSet()
+    {
+        // A linked event opens on its race tab, the result the link refers to.
+        if (!string.IsNullOrEmpty(EventId) && events.Any(raceEvent => raceEvent.Id == EventId))
+        {
+            selectedEventId = EventId;
+            selectedTab = SessionTab.Race;
+        }
+    }
+
+    protected override void OnStateChanged()
+    {
+        events = RaceEventPresentation.CreateEvents(State.Sessions, State.UserName);
+        ratings = DriverRatings.Calculate(State.Sessions);
+
+        if (events.All(raceEvent => raceEvent.Id != selectedEventId))
+        {
+            selectedEventId = events.FirstOrDefault()?.Id ?? string.Empty;
+        }
+    }
+
+    private RaceEvent? GetSelectedEvent() =>
+        events.FirstOrDefault(raceEvent => raceEvent.Id == selectedEventId);
+
+    private static SessionTab[] GetTabs(RaceEvent raceEvent) =>
+        [
+            .. raceEvent.Race is null ? Array.Empty<SessionTab>() : [SessionTab.Race],
+            .. raceEvent.Qualifying is null ? Array.Empty<SessionTab>() : [SessionTab.Qualifying],
+            .. raceEvent.Practice is null ? Array.Empty<SessionTab>() : [SessionTab.Practice]
+        ];
+
+    private static Session? GetSession(RaceEvent raceEvent, SessionTab tab) =>
+        tab switch
+        {
+            SessionTab.Race => raceEvent.Race,
+            SessionTab.Qualifying => raceEvent.Qualifying,
+            _ => raceEvent.Practice
+        };
+
+    private static string GetTabLabel(SessionTab tab, RaceEvent raceEvent) =>
+        tab switch
+        {
+            SessionTab.Race => Texts.Get("RaceDetails.TabRace"),
+            SessionTab.Qualifying => Texts.Get("RaceDetails.TabQualifying"),
+            _ => raceEvent.PracticeSessionCount > 1 ? Texts.Format("RaceDetails.TabPracticeSessions", raceEvent.PracticeSessionCount) : Texts.Get("RaceDetails.TabPractice")
+        };
+
+    private string FormatEventLabel(RaceEvent raceEvent)
+    {
+        var carClass = raceEvent.Sessions
+            .Select(session => DriverProfile.FindDriver(session, State.UserName)?.CarClass)
+            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+        var label = $"{DisplayFormat.DateTime(raceEvent.StartedAt)} - {raceEvent.TrackVenue} ({RaceEventPresentation.SessionsLabel(raceEvent)})";
+        return string.IsNullOrWhiteSpace(carClass) ? label : $"{label} - {CarCategory.FromCarClass(carClass)}";
+    }
+
+    private RenderFragment<RaceDetailsDriverResult> RenderRow => result =>
+        @<tr class="@(result.IsPlayer ? "player-row" : string.Empty)">
+            <td><span class="position-value">@(result.Position?.ToString("00") ?? "—")</span></td>
+            <td class="class-cell">
+                <span class="category-badge @CategoryStyle.CssClass(result.Category)">@result.Category</span>
+            </td>
+            <td class="stacked-cell race-driver-name">
+                <span>
+                    @result.Name
+                    @if (result.IsPlayer)
+                    {
+                        <span class="player-tag">@T["RaceDetails.You"]</span>
+                    }
+                    @if (selectedRatedRace?.Find(result.Name) is { } change)
+                    {
+                        <span class="driver-rating" title="@T["RaceDetails.RatingBefore", DisplayFormat.Rating(change.Before), DisplayFormat.Rating(change.After), DisplayFormat.RatingChange(change.Delta)]">@DisplayFormat.Rating(change.Before)</span>
+                    }
+                </span>
+                <span class="cell-sub car-name">@result.Car</span>
+            </td>
+            @foreach (var sector in result.Sectors)
+            {
+                <td class="numeric-cell stacked-cell">
+                    <span class="sector-time @GetSectorClass(sector)">@FormatSector(sector.Time)</span>
+                    <span class="cell-sub delta-time @GetDeltaClass(sector.Delta)">@DisplayFormat.Delta(sector.Delta)</span>
+                </td>
+            }
+            <td class="numeric-cell stacked-cell">
+                <span class="lap-time">@DisplayFormat.Lap(result.IdealLap)</span>
+                <span class="cell-sub delta-time @GetDeltaClass(result.DeltaToBestIdealLap)">@DisplayFormat.Delta(result.DeltaToBestIdealLap)</span>
+            </td>
+            <td class="numeric-cell stacked-cell">
+                <span class="lap-time">@DisplayFormat.Lap(result.FastestLap)</span>
+                <span class="cell-sub delta-time @GetDeltaClass(result.DeltaToBestLap)">@DisplayFormat.Delta(result.DeltaToBestLap)</span>
+            </td>
+            <td class="numeric-cell stacked-cell">
+                <span class="lap-time">@DisplayFormat.TotalTime(result.TotalTime)</span>
+                <span class="cell-sub leader-gap @GetLeaderGapClass(result.GapToLeader)">@FormatLeaderGap(result.GapToLeader)</span>
+            </td>
+            @if (result.Conduct is { } conduct)
+            {
+                <td class="numeric-cell stacked-cell">
+                    @* A button in the row, not the row itself, so that the keyboard reaches it. *@
+                    <button type="button"
+                            class="conduct-button"
+                            aria-label="@T["RaceDetails.SeeIncidents", result.Name]"
+                            aria-expanded="@(IsFocused(result) ? "true" : "false")"
+                            @onclick="() => ToggleIncidents(result.Name)">
+                        <span>@conduct.VehicleContacts</span>
+                        <span class="cell-sub">@conduct.ObstacleContacts</span>
+                    </button>
+                </td>
+                <td class="numeric-cell stacked-cell">
+                    <span>@conduct.Warnings</span>
+                    <span class="cell-sub">@conduct.InvalidLaps</span>
+                </td>
+            }
+            else
+            {
+                <td class="numeric-cell">—</td>
+                <td class="numeric-cell">—</td>
+            }
+        </tr>;
+
+    private static string LapAnalysisLink(Session session, string driverName) =>
+        $"/lap-analysis?race={session.Id}&driver={Uri.EscapeDataString(driverName)}";
+
+    private bool IsFocused(RaceDetailsDriverResult result) =>
+        selectedDriver == result.Name || (selectedDriver is null && result.IsPlayer);
+
+    private void ToggleIncidents(string driverName) =>
+        selectedDriver = selectedDriver == driverName ? null : driverName;
+
+    /// <summary>
+    /// Marks the best sector of the class in bold, without colour: coloured times are hard to read in
+    /// the tables (decision of 09/11/2026).
+    /// </summary>
+    private static string? GetSectorClass(RaceDetailsSectorResult sector) =>
+        sector.Performance == SectorPerformance.ClassBest ? "lap-personal-best" : null;
+
+    private static string GetDeltaClass(TimeSpan? delta) =>
+        delta switch
+        {
+            { } value when value > TimeSpan.Zero => "delta-loss",
+            { } => "delta-best",
+            _ => "delta-unavailable"
+        };
+
+    private static string FormatSector(TimeSpan? time) =>
+        time is { } sectorTime
+            ? $"{sectorTime.TotalSeconds.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}s"
+            : "—";
+
+    /// <summary>
+    /// Colours the gap like the other gaps: green for the leader, red when behind, muted when unknown.
+    /// </summary>
+    private static string GetLeaderGapClass(LeaderGap gap) =>
+        gap.Kind switch
+        {
+            LeaderGapKind.Leader => "delta-best",
+            LeaderGapKind.Time or LeaderGapKind.Laps or LeaderGapKind.Status => "delta-loss",
+            _ => "delta-unavailable"
+        };
+
+    private static string FormatLeaderGap(LeaderGap gap) =>
+        gap.Kind switch
+        {
+            LeaderGapKind.Leader => Texts.Get("RaceDetails.Leader"),
+            LeaderGapKind.Time => DisplayFormat.Delta(gap.Time),
+            LeaderGapKind.Laps => Texts.Plural("RaceDetails.LapsBehind", gap.Laps ?? 0),
+            LeaderGapKind.Status => gap.Status ?? "—",
+            _ => "—"
+        };
+}

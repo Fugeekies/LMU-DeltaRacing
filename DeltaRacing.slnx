@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeltaRacing.Application/DeltaRacing.Application.csproj" />
+    <Project Path="src/DeltaRacing.Domain/DeltaRacing.Domain.csproj" />
+    <Project Path="src/DeltaRacing.Infrastructure/DeltaRacing.Infrastructure.csproj" />
+    <Project Path="src/DeltaRacing.Presentation/DeltaRacing.Presentation.csproj" />
+    <Project Path="src/DeltaRacing.UI/DeltaRacing.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeltaRacing.Application.Tests/DeltaRacing.Application.Tests.csproj" />
+    <Project Path="tests/DeltaRacing.Architecture.Tests/DeltaRacing.Architecture.Tests.csproj" />
+    <Project Path="tests/DeltaRacing.Domain.Tests/DeltaRacing.Domain.Tests.csproj" />
+    <Project Path="tests/DeltaRacing.Infrastructure.Tests/DeltaRacing.Infrastructure.Tests.csproj" />
+    <Project Path="tests/DeltaRacing.Presentation.Tests/DeltaRacing.Presentation.Tests.csproj" />
+    <Project Path="tests/DeltaRacing.UI.Tests/DeltaRacing.UI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj" />
+  </Folder>
+</Solution>

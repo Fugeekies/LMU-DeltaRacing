@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UsesDemoResults>true</UsesDemoResults>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DeltaRacing.Infrastructure\DeltaRacing.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

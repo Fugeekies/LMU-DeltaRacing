@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <UsesDemoResults>true</UsesDemoResults>
+    <UsesFrenchTexts>true</UsesFrenchTexts>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DeltaRacing.UI\DeltaRacing.UI.csproj" />
+  </ItemGroup>
+
+</Project>
