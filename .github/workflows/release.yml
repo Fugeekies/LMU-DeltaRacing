@@ -87,7 +87,7 @@ jobs:
       - name: Upload unsigned executable
         id: upload-unsigned-exe
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-unsigned-exe
           path: publish_output/LMU-DeltaRacing.UI.exe
@@ -120,7 +120,7 @@ jobs:
       - name: Upload unsigned installer
         id: upload-unsigned-setup
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-unsigned-setup
           path: output/LMU-DeltaRacing-Setup.exe
@@ -141,7 +141,7 @@ jobs:
           output-artifact-directory: output
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-Setup
           path: output/LMU-DeltaRacing-Setup.exe
