@@ -55,6 +55,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- CI : une série courte de benchmarks tourne sur chaque PR prête et sur `main`. Le rapport vient de l'action commune `benchmark-report` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/benchmark-report), au même format dans tous les projets (P95 en plus, sans la colonne « Éléments »). Un rapport n'est plus committé que par une PR qui vise les performances.
 - CI : le guide d'utilisation est aussi vérifié par le contrôle commun `guide-check` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/guide-check) (pages, sélecteur de langue, liens, images et ancres).
 - CI : la page de présentation est publiée par le workflow commun `pages.yml` de [CI-Tools](https://github.com/Fugeekies/CI-Tools#pagesyml), avec des versions d'actions plus récentes. Son contenu ne change pas.
 - CI : les notes de version, le tag et la release sont créés par l'action commune `publish-release` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/publish-release). Leur contenu ne change pas.

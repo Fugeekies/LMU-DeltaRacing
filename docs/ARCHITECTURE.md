@@ -26,8 +26,9 @@ L'application utilise le système de logging standard de .NET (`Microsoft.Extens
 
 Pour garantir la fluidité sur de gros volumes d'historiques (par exemple des centaines de fichiers XML de course) :
 - Une suite MSTest dédiée (`benchmarks/LMU-DeltaRacing.Benchmarks`) mesure le parser, la chaîne d'import et les calculs de chaque page (voir [Benchmarks](#benchmarks)).
-- Un rapport de performance (`benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/performance-report.md`) est joint aux Pull Requests qui modifient le moteur d'import ou le parser.
+- La CI lance une série courte sur chaque PR prête et sur `main` ; le rapport est dans le résumé du run. Seule une PR qui vise les performances committe un rapport dans `docs/benchmarks/` (décision du 28/12/2026).
 - Un test verrouille le parsing des 342 fixtures par une empreinte SHA-256 de toutes les valeurs lues : une optimisation du parser ne peut pas changer silencieusement les données.
+- [Rapport général du 10/11/2026](benchmarks/2026-11-10-rapport-general.md) : dernier rapport complet à l'ancien format.
 - [Audit d'octobre 2026](benchmarks/audit-performance-2026-10.md) : comparaison avant/après du parser en flux et de l'import parallèle.
 - [Identité et chronologie des sessions](benchmarks/identite-sessions-2026-11.md) : effet de la date de phase, de l'identifiant calculé et du refus des doublons sur la chaîne d'import.
 - [Lecture du `Stream` et Profil de conduite](benchmarks/exploiter-stream-2026-11.md) : coût de la lecture du journal d'événements et de la nouvelle page.
@@ -52,13 +53,17 @@ Le dashboard Blazor est la seule interface de l'application : la console Spectre
 
 ## Benchmarks
 
-Le projet MSTest dédié `benchmarks/LMU-DeltaRacing.Benchmarks` produit un rapport en quatre parties :
-- **Parsing de XML synthétiques** : 109 500 sessions en mémoire par défaut (10 courses/jour × 3 phases × 365 jours × 10 ans), chaque session analysée étant libérée avant la suivante, puis des lots de 10 à 5 000 fichiers créés dans le répertoire temporaire et supprimés à la fin.
+Le projet MSTest dédié `benchmarks/LMU-DeltaRacing.Benchmarks` mesure quatre parties :
+- **Parsing de XML synthétiques** : 109 500 sessions en mémoire par défaut (10 courses/jour × 3 phases × 365 jours × 10 ans), mesurées par lots de 300, chaque session analysée étant libérée avant la suivante, puis des lots de 10 à 5 000 fichiers créés dans le répertoire temporaire et supprimés à la fin.
 - **Opérations de « Mes courses »** : tri, groupement et filtres sur 1 000 à 50 000 lignes synthétiques.
 - **Chaîne d'import sur les fichiers réels** (catégorie `Import`) : parsing de fichiers médians et des plus gros par type de session, import disque fichier par fichier, et chargement complet de `DashboardDataService` (sans ou avec essais, avec fusions, avec le journal JSON du dashboard), sur les 342 fixtures puis sur 5 copies.
 - **Calculs des vues** (catégorie `Views`) : calculs de chaque page sur l'historique réel répété ×1, ×10 et ×50.
 
-Chaque mesure est préchauffée ; le rapport donne la médiane, le meilleur temps et les allocations de tous les threads. Lancer `dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Load"` pour générer le rapport Markdown dans `benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/performance-report.md`. Les filtres `TestCategory=Import` et `TestCategory=Views` affichent une partie seule dans la sortie détaillée (`--logger "console;verbosity=detailed"`), sans écrire le rapport. Si l'environnement est limité en mémoire, utiliser `-p:BenchmarkYears=5` ou `-p:BenchmarkYears=2`.
+Chaque mesure est préchauffée ; elle donne la médiane, le P95, le minimum et la mémoire allouée par tous les threads. Chaque série écrit ses mesures dans `benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/mesures-<série>.json`, au format commun de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/benchmark-report), dont l'action `benchmark-report` fait le même rapport pour tous les projets :
+- **Série courte** (catégorie `Short`), lancée par la CI : fichiers réels une seule fois, calculs des vues ×1 et ×10.
+- **Série longue** (catégorie `Load`), à la main : les quatre parties en entier.
+
+Les benchmarks sont purement informatifs : aucun seuil ne fait échouer la CI. Commandes : [`DEVELOPMENT.md`](DEVELOPMENT.md). Si l'environnement est limité en mémoire, utiliser `-p:BenchmarkYears=5` ou `-p:BenchmarkYears=2`.
 
 ## Packaging Windows
 

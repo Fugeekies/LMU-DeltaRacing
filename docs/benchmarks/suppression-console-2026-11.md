@@ -15,7 +15,7 @@ Effet sur la chaîne d'import du retrait d'`ApplicationTelemetry` (PR #71) : `Se
 
 **Lecture :** les deux runs « Après » s'écartent l'un de l'autre autant que de « Avant » (jusqu'à 17 ms sur 342 fichiers avec essais) : aucun gain n'est mesurable au-dessus du bruit, et les allocations ne changent pas. C'était attendu : sans écouteur, `ActivitySource.StartActivity` renvoie `null` et un compteur sans abonné ne fait presque rien. Le retrait simplifie le code sans effet sur les performances.
 
-Le rapport complet du run 2 est dans [`performance-report.md`](../../benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/performance-report.md).
+Le rapport complet du run 2 est dans [`2026-11-10-rapport-general.md`](2026-11-10-rapport-general.md).
 
 ## Reproduction
 
