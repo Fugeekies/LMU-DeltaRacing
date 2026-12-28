@@ -168,57 +168,11 @@ jobs:
           name: LMU-DeltaRacing-Setup
           path: output
 
-      - name: Build release notes from merged pull requests
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PREVIOUS_TAG: ${{ needs.build-installer.outputs.previous_tag }}
-          RELEASE_TAG: v${{ needs.build-installer.outputs.version }}
-        run: |
-          range="HEAD"
-          if [[ -n "$PREVIOUS_TAG" ]]; then
-            range="$PREVIOUS_TAG..HEAD"
-          fi
-
-          # Squash merges end with "(#N)", merge commits start with "Merge pull request #N".
-          # The PR title is read from GitHub so both merge styles give the same line.
-          numbers=$(git log --first-parent --format=%s "$range" |
-            sed -nE 's/.*\(#([0-9]+)\)$/\1/p; s/^Merge pull request #([0-9]+).*/\1/p')
-
-          {
-            echo "## Changements"
-            echo
-            if [[ -z "$numbers" ]]; then
-              echo "Aucune PR fusionnée depuis la version précédente."
-            else
-              for number in $numbers; do
-                gh pr view "$number" --json number,title --template '- {{.title}} (#{{.number}}){{"\n"}}'
-              done
-            fi
-            if [[ -n "$PREVIOUS_TAG" ]]; then
-              echo
-              echo "**Tous les changements :** https://github.com/${{ github.repository }}/compare/$PREVIOUS_TAG...$RELEASE_TAG"
-            fi
-          } > release-notes.md
-
-          cat release-notes.md
-
-      - name: Create Git tag
-        env:
-          RELEASE_TAG: v${{ needs.build-installer.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag "$RELEASE_TAG"
-          git push origin "refs/tags/$RELEASE_TAG"
-        shell: bash
-
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+      # Pinned to a commit: this action writes to the repository.
+      - name: Publish release notes, tag and release
+        uses: Fugeekies/CI-Tools/publish-release@c057fb7a61250f2004eb8b93e8a2891c2822e72c74bb34dbf7e1b2e671ed6bb0
         with:
-          tag_name: v${{ needs.build-installer.outputs.version }}
-          name: LMU-DeltaRacing v${{ needs.build-installer.outputs.version }}
-          body_path: release-notes.md
+          tag: v${{ needs.build-installer.outputs.version }}
+          previous-tag: ${{ needs.build-installer.outputs.previous_tag }}
+          title: LMU-DeltaRacing v${{ needs.build-installer.outputs.version }}
           files: output/LMU-DeltaRacing-Setup.exe
-          draft: false
-          prerelease: false
