@@ -55,6 +55,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- CI : le calcul de la prochaine version de la release vient de l'action commune `next-version` de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/next-version). Le numéro obtenu ne change pas.
 - Dépendances NuGet : mise à jour des paquets applicatifs, de test et de benchmark vers leurs dernières versions disponibles.
 - Détail des courses : le lien « Analyse tour par tour de … → » sous le déroulé de la course devient un bouton **🔬 Analyse tour par tour**, à droite des réglages du déroulé ; le pilote suivi est rappelé en info-bulle.
 - Suppression de la **console Spectre.Console** (`LMU-DeltaRacing.Console`), qui ne reprenait que l'Accueil, Mes courses et les Options : le dashboard est désormais la seule interface. Un terminal rend mal les graphiques, les tableaux larges et la navigation entre pages, et chaque vue devait être écrite deux fois. Supprimés avec elle : ses tests, sa spécification, l'événement `DashboardDataService.LiveImportCompleted`, l'instrumentation `ApplicationTelemetry` de l'import (plus aucun lecteur, sans effet mesurable : `docs/benchmarks/suppression-console-2026-11.md`) et les paquets Spectre.Console et OpenTelemetry. L'installeur, qui ne distribuait que le dashboard, ne change pas.
