@@ -31,7 +31,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Tags and history are needed to find the latest version
 
@@ -51,7 +51,7 @@ jobs:
           bump: ${{ inputs.bump }}
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
@@ -87,7 +87,7 @@ jobs:
       - name: Upload unsigned executable
         id: upload-unsigned-exe
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-unsigned-exe
           path: publish_output/LMU-DeltaRacing.UI.exe
@@ -120,7 +120,7 @@ jobs:
       - name: Upload unsigned installer
         id: upload-unsigned-setup
         if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-unsigned-setup
           path: output/LMU-DeltaRacing-Setup.exe
@@ -141,7 +141,7 @@ jobs:
           output-artifact-directory: output
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LMU-DeltaRacing-Setup
           path: output/LMU-DeltaRacing-Setup.exe
@@ -157,13 +157,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Download installer artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: LMU-DeltaRacing-Setup
           path: output

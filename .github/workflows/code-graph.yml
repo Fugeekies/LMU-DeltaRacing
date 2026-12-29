@@ -21,5 +21,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
       - uses: Fugeekies/CI-Tools/actions/code-graph@688b8cabed77a744684959cc09a51f391a594e155778ce00dea360341faa62d6
