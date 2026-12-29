@@ -1,0 +1,13 @@
+# Merges the minor and patch updates of Dependabot by itself, once the required checks are green.
+# Major updates and pull requests that change a workflow are merged by hand.
+name: Dependabot
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  merge:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Fugeekies/CI-Tools/.github/workflows/dependabot-merge.yml@f9f0ff63356821909d0b2c8d7160627af66169aa953585f6a40ced7402a855c2

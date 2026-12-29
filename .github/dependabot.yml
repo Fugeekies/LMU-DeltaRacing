@@ -1,18 +1,28 @@
-# Checked once a month. Nothing is merged automatically.
+# Checked once a month. A new version waits a week before it is proposed; security fixes do not wait.
+# Minor and patch updates of the packages are merged automatically (workflows/dependabot-merge.yml).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
     commit-message:
       prefix: ci
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
-      nuget:
-        patterns: ["*"]
+      nuget-minor:
+        update-types: [minor, patch]
+      nuget-major:
+        update-types: [major]
     commit-message:
       prefix: chore
