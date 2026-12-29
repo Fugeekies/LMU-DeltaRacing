@@ -1,0 +1,229 @@
+/* Race details (RaceDetails.razor). */
+
+.session-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.session-tab {
+    padding: 0.7rem 1rem 0.6rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: Oswald, "Roboto Condensed", "Arial Narrow", Impact, sans-serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+}
+
+.session-tab:hover {
+    color: var(--text);
+}
+
+.session-tab.is-active {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+}
+
+.session-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.session-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 0.15rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.race-details-scroll {
+    max-height: 680px;
+}
+
+.race-details-table {
+    table-layout: auto;
+}
+
+.race-details-table th,
+.race-details-table td {
+    padding: 0.6rem 0.65rem;
+    vertical-align: top;
+}
+
+.car-name {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 16rem;
+}
+
+.race-details-table th:first-child,
+.race-details-table td:first-child {
+    padding-left: 1.25rem;
+}
+
+.race-details-table th:last-child,
+.race-details-table td:last-child {
+    padding-right: 1.25rem;
+}
+
+.sector-time {
+    display: inline-block;
+    min-width: 5.3rem;
+    padding: 0.2rem 0.35rem;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.race-details-table td.numeric-cell {
+    white-space: nowrap;
+}
+
+.race-details-table .lap-time {
+    color: var(--text);
+}
+
+.class-cell {
+    white-space: nowrap;
+}
+
+.class-position {
+    margin-left: 0.4rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.leader-gap {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.delta-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.leader-label {
+    color: var(--green);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+/* The rating of each driver in "race details", next to their name. */
+.rating-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.rating-strip strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.rating-strip a {
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.driver-rating {
+    margin-left: 0.4rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    cursor: help;
+}
+
+.conduct-button {
+    width: 100%;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    cursor: pointer;
+}
+
+.conduct-button:hover,
+.conduct-button[aria-expanded="true"] {
+    border-color: var(--accent);
+}
+
+.conduct-button > span {
+    display: block;
+}
+
+.conduct-button .cell-sub {
+    color: var(--muted);
+}
+
+.incident-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.incident-panel-heading h3 {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.incident-close {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.incident-list {
+    display: grid;
+    gap: 0.35rem;
+    max-height: 18rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    font-size: 0.8rem;
+    list-style: none;
+}
+
+.incident-list li {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.incident-time {
+    min-width: 5.5rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.incident-lap {
+    min-width: 3.5rem;
+    color: var(--muted);
+}

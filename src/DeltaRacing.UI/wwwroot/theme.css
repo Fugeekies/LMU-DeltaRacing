@@ -1,4 +1,4 @@
-/* Finishing layer over dashboard.css: typefaces, depth, rounded shapes, motion and hover feedback.
+/* Finishing layer over the dashboard folder: typefaces, depth, rounded shapes, motion and hover feedback.
    Colors, WEC meanings and layout stay those of design-system.md; removing this file restores
    the previous look without changing any behaviour. */
 
@@ -200,7 +200,7 @@ html {
     }
 }
 
-/* dashboard.css shrinks the status on phones: keep that, as this file is loaded after it. */
+/* dashboard/layout.css shrinks the status on phones: keep that, as this file is loaded after it. */
 @media (max-width: 700px) {
     .system-status {
         font-size: 0.6rem;

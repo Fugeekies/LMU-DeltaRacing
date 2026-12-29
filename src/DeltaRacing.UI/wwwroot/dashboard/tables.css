@@ -1,0 +1,154 @@
+/* Data tables: cells, shared columns, resizable columns. */
+
+.table-scroll {
+    max-height: 590px;
+    overflow: auto;
+    scrollbar-color: var(--border) var(--surface);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.data-table thead {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--surface-raised);
+}
+
+.data-table th {
+    color: var(--muted);
+    font-size: 0.63rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    white-space: nowrap;
+}
+
+.data-table th,
+.data-table td {
+    padding: 0.78rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.data-table td {
+    color: var(--text);
+    font-size: 0.78rem;
+}
+
+.date-cell,
+.numeric-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.date-cell {
+    color: var(--muted) !important;
+    white-space: nowrap;
+}
+
+.numeric-cell {
+    text-align: right;
+}
+
+.ranking-driver,
+.race-driver-name {
+    font-weight: 650;
+}
+
+.th-sub {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.55rem;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+.stacked-cell > span {
+    display: block;
+}
+
+.cell-sub {
+    margin-top: 0.2rem;
+    font-size: 0.68rem;
+}
+
+.position-value {
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.stacked-cell .cell-sub .category-badge {
+    padding: 0.08rem 0.32rem;
+    font-size: 0.6rem;
+}
+
+.player-row td {
+    background: rgb(225 29 72 / 7%);
+}
+
+.player-tag {
+    margin-left: 0.4rem;
+    color: var(--accent);
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+/* Resizable columns (resizable-columns.js): the right edge of each header drags its column. */
+table[data-resizable-columns] > thead th {
+    position: relative;
+}
+
+/* A grip of two thin bars, always drawn, tells that the edge can be dragged. */
+table[data-resizable-columns] > thead th::after {
+    position: absolute;
+    top: 20%;
+    right: 1px;
+    bottom: 20%;
+    width: 2px;
+    border-right: 1px solid var(--muted);
+    border-left: 1px solid var(--muted);
+    content: "";
+    opacity: 0.45;
+    transition: opacity 0.12s, border-color 0.12s;
+}
+
+table[data-resizable-columns] > thead th.column-resize-edge {
+    cursor: col-resize;
+}
+
+table[data-resizable-columns] > thead th.column-resize-edge::after {
+    border-color: var(--accent);
+    opacity: 1;
+}
+
+table.columns-resized {
+    min-width: 0;
+    table-layout: fixed;
+}
+
+table.columns-resized th,
+table.columns-resized td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* A cell spanning several columns (category separators of My races) owns no column to clip, and
+   clipping it would make it the scroll box of its sticky content, which would then leave the view. */
+table.columns-resized td[colspan] {
+    overflow: visible;
+}
+
+.column-resizing,
+.column-resizing * {
+    cursor: col-resize !important;
+    user-select: none;
+}

@@ -1,0 +1,33 @@
+/* Drivers ranking (DriversRanking.razor). */
+
+.ranking-search {
+    flex: 1 1 280px;
+}
+
+.ranking-table {
+    min-width: 960px;
+}
+
+.win-rate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.win-rate-bar {
+    display: inline-flex;
+    width: 4.5rem;
+    height: 0.4rem;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--border);
+}
+
+.win-rate-wins {
+    background: var(--green);
+}
+
+.win-rate-losses {
+    background: var(--red);
+}
