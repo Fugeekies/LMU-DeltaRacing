@@ -136,7 +136,7 @@ Spécifications : [`design-system.md`](design/design-system.md) (§ 6) et [`scre
 
 ### Jalon — Garde-fous de CI — 29/10/2026 · PR [#45](https://github.com/Fugeekies/LMU-DeltaRacing/pull/45)
 Issu de l'audit d'octobre 2026. Avant ce jalon, aucun test ne tournait sur les PR et la release publiait sans lancer les tests unitaires ; les garde-fous ajoutés par l'audit (avertissements traités comme erreurs, empreinte SHA-256 du parser) ne protègent le projet que s'ils sont exécutés à chaque modification.
-- [x] Workflow GitHub Actions `ci.yml` sur chaque PR et sur `main` après fusion : `dotnet build DeltaRacing.slnx` en Release (avertissements de `src/` traités comme erreurs) puis `dotnet test` du projet de tests, sans les benchmarks. Les résultats de tests sont joints au run en cas d'échec.
+- [x] Workflow GitHub Actions `ci.yml` sur chaque PR et sur `main` après fusion : `dotnet build LMU-DeltaRacing.slnx` en Release (avertissements de `src/` traités comme erreurs) puis `dotnet test` du projet de tests, sans les benchmarks. Les résultats de tests sont joints au run en cas d'échec.
 - [x] **`release.yml` :** lancer les tests unitaires avant `dotnet publish`, pour qu'une release ne parte jamais avec des tests rouges.
 - [x] Rendre le workflow `CI` obligatoire avant fusion (protection de la branche `main`, vérification « build-and-test ») : à configurer dans les réglages GitHub une fois le workflow présent sur `main`.
 - [x] Garder le `#if DEBUG Task.Delay(15)` par fichier de `DashboardDataService` : il est voulu, pour vérifier à l'œil l'écran de chargement en Debug (sans effet en Release) ; un commentaire l'explique désormais dans le code.
@@ -159,7 +159,7 @@ Spécification : [`design-system.md`](design/design-system.md) (§ 6). Ne plus v
 ### Jalon — Refonte de la console Spectre — 27/10/2026 · PR [#38](https://github.com/Fugeekies/LMU-DeltaRacing/pull/38)
 Spécification : `UISpec/Console.template.md`, supprimée avec la console le 10/11/2026.
 Reprendre dans la console les vues Accueil, Mes courses et Options du dashboard, avec une interface simplifiée : un menu principal court, une vue affichée à la fois.
-- [x] **Calculs partagés :** calculs des vues, service de données, réglages et détection du dossier déplacés du projet UI vers le projet commun `DeltaRacing.Presentation`, sans changer le comportement du dashboard.
+- [x] **Calculs partagés :** calculs des vues, service de données, réglages et détection du dossier déplacés du projet UI vers le projet commun `LMU-DeltaRacing.Presentation`, sans changer le comportement du dashboard.
 - [x] **Suppression des anciennes vues :** retirer « Par circuit », « Par circuit et voiture », leurs graphiques et `SessionStatistics`, pour ne garder qu'une seule logique de delta.
 - [x] **Sans argument :** supprimer le mode « fichiers en argument » ; la console charge toujours le dossier configuré dans `appsettings.json` (ou détecté automatiquement), comme le dashboard.
 - [x] **Menu principal :** Accueil, Mes courses, Options, Quitter. L'import initial affiche une barre de progression puis un résumé sur une ligne (réussites, échecs avec leur détail).

@@ -60,14 +60,14 @@ jobs:
 
       # A release never ships with a red test. The benchmarks of the solution are not started.
       - name: Run unit tests
-        run: dotnet test DeltaRacing.slnx -c Release --no-restore
+        run: dotnet test LMU-DeltaRacing.slnx -c Release --no-restore
 
       # The version is displayed by the application and compared with the latest release at startup.
       - name: Publish self-contained dashboard
         shell: pwsh
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
-        run: dotnet publish src/DeltaRacing.UI/DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" -o publish_output
+        run: dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 "-p:Version=$env:APP_VERSION" -o publish_output
 
       - name: Copy committed fallback result assets
         shell: pwsh

@@ -10,24 +10,24 @@ Le socle métier, le monitoring et le dashboard sont en place : le parser transf
 
 ## Projets
 
-- `src/DeltaRacing.Domain` : entités métier sans dépendance externe.
-- `src/DeltaRacing.Application` : contrats du parser et du dépôt.
-- `src/DeltaRacing.Infrastructure` : parser XML, dépôt en mémoire et surveillance dynamique du dossier de résultats.
-- `src/DeltaRacing.Presentation` : calculs des vues, service de données, réglages et détection du dossier de résultats, utilisés par l'UI.
-- `src/DeltaRacing.UI` : dashboard Blazor local avec historique des sessions, classements et surveillance dynamique des nouveaux résultats.
-- `src/DeltaRacing.UI/appsettings.json` : valeurs initiales pour la configuration de l'application.
-- `tests/DeltaRacing.<Projet>.Tests` : tests MSTest et FluentAssertions, un projet par projet de `src/` ; `tests/DeltaRacing.Architecture.Tests` vérifie le sens des dépendances entre couches et le guide utilisateur.
+- `src/LMU-DeltaRacing.Domain` : entités métier sans dépendance externe.
+- `src/LMU-DeltaRacing.Application` : contrats du parser et du dépôt.
+- `src/LMU-DeltaRacing.Infrastructure` : parser XML, dépôt en mémoire et surveillance dynamique du dossier de résultats.
+- `src/LMU-DeltaRacing.Presentation` : calculs des vues, service de données, réglages et détection du dossier de résultats, utilisés par l'UI.
+- `src/LMU-DeltaRacing.UI` : dashboard Blazor local avec historique des sessions, classements et surveillance dynamique des nouveaux résultats.
+- `src/LMU-DeltaRacing.UI/appsettings.json` : valeurs initiales pour la configuration de l'application.
+- `tests/LMU-DeltaRacing.<Projet>.Tests` : tests MSTest et FluentAssertions, un projet par projet de `src/` ; `tests/LMU-DeltaRacing.Architecture.Tests` vérifie le sens des dépendances entre couches et le guide utilisateur.
 - `docs/benchmarks/2026-10-16-import-dynamique.md` : résultats du test de charge de la surveillance sur 50 fichiers XML simultanés.
-- `benchmarks/DeltaRacing.Benchmarks` : projet MSTest dédié aux benchmarks : parsing de XML synthétiques et de lots temporaires, chaîne d'import sur les fichiers réels et calculs de chaque page.
+- `benchmarks/LMU-DeltaRacing.Benchmarks` : projet MSTest dédié aux benchmarks : parsing de XML synthétiques et de lots temporaires, chaîne d'import sur les fichiers réels et calculs de chaque page.
 - `Directory.Build.props` (racine) : framework cible, usings implicites et types nullables communs. `src/Directory.Build.props` : documentation XML obligatoire et avertissements traités comme des erreurs pour les projets de l'application. `Directory.Packages.props` : version de chaque paquet NuGet. `global.json` : SDK .NET 10.
 
 ## Traductions
 
 Le dashboard est en cinq langues (proposition : [`adr/0004-multilingual-interface.md`](adr/0004-multilingual-interface.md)) :
 
-- **Ajouter ou modifier un texte :** l'écrire en français dans `src/DeltaRacing.Presentation/Resources/Texts.resx` (clé en anglais par page et rôle, `MyRaces.Title`), puis sa traduction dans `Texts.en.resx`, `Texts.de.resx`, `Texts.it.resx` et `Texts.es.resx`, avec les mêmes paramètres `{0}`. Un pluriel a deux clés, `.One` et `.Other`, lues par `Texts.Plural`.
+- **Ajouter ou modifier un texte :** l'écrire en français dans `src/LMU-DeltaRacing.Presentation/Resources/Texts.resx` (clé en anglais par page et rôle, `MyRaces.Title`), puis sa traduction dans `Texts.en.resx`, `Texts.de.resx`, `Texts.it.resx` et `Texts.es.resx`, avec les mêmes paramètres `{0}`. Un pluriel a deux clés, `.One` et `.Other`, lues par `Texts.Plural`.
 - **L'afficher :** `@T["Clé"]` ou `@T["Clé", valeur]` dans une page Razor, `Texts.Get`, `Texts.Format` ou `Texts.Plural` en C#. Jamais dans un champ `static readonly`, figé à la première lecture.
-- **Vérifier :** `TextsTests` échoue sur une clé utilisée absente, un texte inutilisé, une traduction manquante ou des paramètres différents, et un format invalide. Pour voir une page dans une langue : `LMU__Language=de dotnet run --project src/DeltaRacing.UI/DeltaRacing.UI.csproj`.
+- **Vérifier :** `TextsTests` échoue sur une clé utilisée absente, un texte inutilisé, une traduction manquante ou des paramètres différents, et un format invalide. Pour voir une page dans une langue : `LMU__Language=de dotnet run --project src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj`.
 - **Langue et dates :** `UiLanguage` (langue de l'interface, appliquée par `CultureInfo.DefaultThreadCurrentUICulture`) et `DisplayFormat` (`Position`, `Date`, réglage `DateFormat`). Les nombres gardent la culture de Windows. Les tests forcent le français.
 - **Installeur :** `packaging/windows/installer.iss` est en cinq langues (fichiers de messages d'Inno Setup) et écrit la langue choisie dans `LMU:Language` à la première installation.
 - **Guide d'utilisation :** une page par sujet et par langue dans `docs/guide/<langue>/`, qui cite les libellés de l'écran dans sa langue ; `UserGuideTests` vérifie que les cinq langues ont les mêmes pages et des liens valides.
@@ -47,16 +47,16 @@ En cas de fausse alerte : `git commit --no-verify`.
 
 - `dotnet build`
 - `dotnet test` (tous les tests, sans les benchmarks)
-- `dotnet run --project src/DeltaRacing.UI/DeltaRacing.UI.csproj`
-- `dotnet publish src/DeltaRacing.UI/DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64`
+- `dotnet run --project src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj`
+- `dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64`
 - `pwsh -File scripts/Prepare-PackageAssets.ps1 -SourceDirectory "$env:USERPROFILE\Documents\Le Mans Ultimate\UserData\Log\Results" -OutputDirectory assets/demo-results -MergeSingleRaceDrivers`
 - `Copy-Item assets/demo-results -Destination publish_output/TestAssets/Results -Recurse`
 - `pwsh -File scripts/Test-PublishedApp.ps1 -PublishDirectory publish_output` (ajouter `-ExpectedVersion 1.0.0` pour contrôler la version affichée, après un `dotnet publish` avec `-p:Version=1.0.0`)
 - `iscc /DAppVersion=1.0.0 packaging/windows/installer.iss`
-- `dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Short" --logger "console;verbosity=detailed"` (série courte, celle de la CI)
-- `dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj --configuration Release -p:BenchmarkYears=2 --filter "TestCategory=Load" --logger "console;verbosity=detailed"` (série longue)
-- `dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Import" --logger "console;verbosity=detailed"`
-- `dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"`
+- `dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Short" --logger "console;verbosity=detailed"` (série courte, celle de la CI)
+- `dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj --configuration Release -p:BenchmarkYears=2 --filter "TestCategory=Load" --logger "console;verbosity=detailed"` (série longue)
+- `dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Import" --logger "console;verbosity=detailed"`
+- `dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj --configuration Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"`
 
 Un build local de l'UI est en version `0.0.0-dev` et ne vérifie pas les mises à jour. Pour tester la fenêtre de nouvelle version, publier avec un numéro inférieur à la dernière release (`-p:Version=0.0.1`) et lancer l'exécutable publié.
 
@@ -102,10 +102,10 @@ La publication est en fichier unique : seul l'exécutable de l'application est s
 
 Le projet de benchmarks génère des entrées XML synthétiques et les analyse depuis des streams en mémoire, sans conserver les sessions analysées. Par défaut, il simule 10 courses par jour pendant 10 ans, avec Practice, Qualifying et Race (109 500 analyses). La charge peut être réduite à 5 ou 2 ans avec `-p:BenchmarkYears=5` ou `-p:BenchmarkYears=2`. Il génère aussi temporairement des lots de 10 à 5 000 fichiers sur disque puis les supprime. Il mesure ensuite la chaîne d'import sur les fichiers réels de `assets/demo-results` (parsing par type de session, import disque, chargement complet de `DashboardDataService` avec ou sans essais, fusions et journal JSON) et les calculs de chaque page sur l'historique réel répété ×1, ×10 et ×50. Tout cela est la série longue (catégorie `Load`). La série courte (catégorie `Short`), lancée par la CI, se limite aux fichiers réels une seule fois et aux calculs des vues ×1 et ×10 ; les catégories `Import` et `Views` mesurent une partie seule. Chaque mesure est préchauffée et donne la médiane, le P95, le minimum et la mémoire allouée.
 
-Chaque série écrit `benchmarks/DeltaRacing.Benchmarks/artifacts/mesures-<série>.json` (`short`, `load`, `import`, `views`), au format commun de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/actions/benchmark-report). Pour en faire un rapport sur son PC (Git Bash) :
+Chaque série écrit `benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/mesures-<série>.json` (`short`, `load`, `import`, `views`), au format commun de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/actions/benchmark-report). Pour en faire un rapport sur son PC (Git Bash) :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Fugeekies/CI-Tools/v2/actions/benchmark-report/report.pl | perl - benchmarks/DeltaRacing.Benchmarks/artifacts/mesures-short.json > rapport.md
+curl -fsSL https://raw.githubusercontent.com/Fugeekies/CI-Tools/v2/actions/benchmark-report/report.pl | perl - benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/mesures-short.json > rapport.md
 ```
 
 Une PR ne committe un rapport que si elle vise les performances : `docs/benchmarks/AAAA-MM-JJ-sujet.md`, avec l'avant et l'après mesurés à la suite sur le même PC (décision du 28/12/2026). Deux exécutions du même code peuvent varier du simple au double : comparer des rapports éloignés ne prouve rien.

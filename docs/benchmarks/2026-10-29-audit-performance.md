@@ -1,6 +1,6 @@
 # Audit de performance — octobre 2026
 
-Comparaison des mesures avant et après l'audit du code (parser en flux, import parallèle, calculs des vues). Les deux séries ont été mesurées sur la même machine (Windows 10, 8 processeurs logiques, .NET 10.0.14, configuration Release) avec les benchmarks de `benchmarks/DeltaRacing.Benchmarks` ; le rapport complet est dans [2026-11-10-rapport-general.md](2026-11-10-rapport-general.md).
+Comparaison des mesures avant et après l'audit du code (parser en flux, import parallèle, calculs des vues). Les deux séries ont été mesurées sur la même machine (Windows 10, 8 processeurs logiques, .NET 10.0.14, configuration Release) avec les benchmarks de `benchmarks/LMU-DeltaRacing.Benchmarks` ; le rapport complet est dans [2026-11-10-rapport-general.md](2026-11-10-rapport-general.md).
 
 Les durées sont des médianes. Elles reflètent cette machine et ne garantissent pas les performances ailleurs.
 
@@ -43,10 +43,10 @@ Le meilleur tour d'un pilote est calculé une fois, à la création du pilote (`
 ## Reproduction
 
 ```powershell
-# Rapport complet (environ 1 minute), écrit dans benchmarks/DeltaRacing.Benchmarks/artifacts/performance-report.md
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Load"
+# Rapport complet (environ 1 minute), écrit dans benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/performance-report.md
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Load"
 
 # Chaîne d'import ou calculs des vues seuls, affichés dans la sortie détaillée
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Import" --logger "console;verbosity=detailed"
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Import" --logger "console;verbosity=detailed"
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"
 ```

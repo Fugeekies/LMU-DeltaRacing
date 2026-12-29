@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LMU-DeltaRacing.Domain\LMU-DeltaRacing.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

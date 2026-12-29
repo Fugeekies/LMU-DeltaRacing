@@ -20,5 +20,5 @@ Le rapport complet du run 2 est dans [`2026-11-10-rapport-general.md`](2026-11-1
 ## Reproduction
 
 ```powershell
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Load"
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Load"
 ```

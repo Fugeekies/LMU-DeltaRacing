@@ -18,5 +18,5 @@ Effet sur la chaîne d'import de la lecture de `<Setting>` et de l'option `LMU:L
 ## Reproduction
 
 ```powershell
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Import" --logger "console;verbosity=detailed"
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Import" --logger "console;verbosity=detailed"
 ```
