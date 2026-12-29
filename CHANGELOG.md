@@ -56,6 +56,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- Options : panneaux sur deux colonnes, une seule sur petit écran, pour tout voir avec moins de défilement. Le chemin du dossier n'est plus répété sous le champ quand il est identique.
 - Mes courses : neuf colonnes au lieu de douze. L'écart avec la session précédente s'affiche sous chaque meilleur tour, et la ligne de chaque catégorie donne le nombre de courses et le meilleur tour en course. Le bouton **Détail →** reste visible dès 1100 px de large.
 - Styles de l'interface rangés par page dans `wwwroot/dashboard/`, sans changement à l'écran.
 - Accueil : chaque tuile du **Palmarès** liste toutes les catégories roulées, dans le même ordre ; celles sans résultat sont grisées.

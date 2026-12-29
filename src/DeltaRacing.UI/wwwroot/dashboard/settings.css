@@ -1,7 +1,44 @@
 /* Options (Settings.razor). */
 
-.settings-panel {
+/* Two columns of panels: the files and their import on the left, the driver and the display on the right. */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
     margin-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+    .options-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.options-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.settings-panel .panel-heading {
+    min-height: 0;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+/* Two short lists on one line. */
+.options-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.75rem 1rem;
+}
+
+.options-pair > div {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
 }
 
 .settings-content {
@@ -29,9 +66,13 @@
 
 .merge-picker {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
     gap: 0.65rem;
+}
+
+.merge-picker .button {
+    justify-self: start;
 }
 
 .merge-picker .settings-label {
@@ -123,13 +164,13 @@
     margin-top: 0.25rem;
 }
 
+p.settings-help {
+    margin-bottom: 0;
+}
+
 .settings-help {
     color: var(--muted);
     font-size: 0.7rem;
-}
-
-.watcher-settings .panel-heading {
-    min-height: 68px;
 }
 
 .watcher-preference {
@@ -180,6 +221,13 @@
 
 .dashboard-below-settings > .page-heading {
     margin-top: 2rem;
+}
+
+@media (max-width: 560px) {
+    .options-pair,
+    .merge-picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 700px) {
