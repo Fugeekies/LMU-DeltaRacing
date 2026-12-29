@@ -5,8 +5,8 @@
 Tu carrera de un vistazo, mostrada al iniciar. Cada recuadro da un total y luego el detalle por categoría.
 
 - **Piloto**: tu nombre, primera y última carrera, circuito y coche más usados, y tu [rating de piloto](driver-rating.md).
-- **Forma reciente**: tus 10 últimas carreras como puntos y un enlace a la última.
-- **Palmarés**: carreras, victorias, podios, top 5, top 10 y posición media.
+- **Forma reciente**: tus 10 últimas carreras como puntos. Debajo de cada una, una barra muestra el rating ganado (verde) o perdido (rojo); «—» indica una carrera sin rating. Más abajo, la última carrera, su efecto en tu rating, el puesto esperado, el nivel de la parrilla y un enlace a su evento.
+- **Palmarés**: carreras, victorias, podios, top 5, top 10 y posición media. Cada recuadro muestra todas las categorías en las que has corrido; las que no tienen resultado aparecen atenuadas.
 - **Kilometraje**: vueltas, kilómetros y tiempo en pista.
 - **Clasificación y salida**: poles, posición media en clasificación, puestos ganados en carrera.
 - **Abandonos**: abandonos, descalificaciones, carreras no clasificadas y sus causas.

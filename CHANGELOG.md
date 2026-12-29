@@ -10,6 +10,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Added
+- Accueil : la tuile **Forme récente** montre la cote gagnée ou perdue à chacune des 10 dernières courses, et pour la dernière son effet sur la cote, la place attendue et la force du plateau.
 - Hooks Git communs (`.githooks/`, copiés depuis CI-Tools) : secrets, conflits de fusion, gros fichiers et norme Conventional Commits des messages. La CI vérifie aussi le titre des PR.
 - Graphe du code (modules, dossiers, dépendances entre fichiers) publié automatiquement sur la branche `code-graph` à chaque changement de `main`, et signalé aux agents IA dans `AGENTS.md`.
 - Skills et agents communs (`shared-*`) pour Claude Code et GitHub Copilot, copiés depuis AI-Tools dans `.claude` : préparer une PR, mettre à jour les dépendances, préparer une version, relire le code, vérifier la documentation.
@@ -55,6 +56,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- Accueil : chaque tuile du **Palmarès** liste toutes les catégories roulées, dans le même ordre ; celles sans résultat sont grisées.
 - Dépôt rangé selon la structure commune à tous les projets : projets renommés `DeltaRacing.*`, un projet de tests par couche et des tests d'architecture, versions des paquets dans `Directory.Packages.props`, installeur dans `packaging/windows/`, documentation dans `docs/domain/`, `docs/design/` et `docs/adr/`. L'application, son exécutable, l'installeur et les réglages gardent leur nom et leur emplacement.
 - `dotnet test` sur la solution lance tous les tests sans les benchmarks. La CI vérifie aussi les liens de tous les documents et suit la version 2 de [CI-Tools](https://github.com/Fugeekies/CI-Tools).
 - Dependabot propose une fois par mois les mises à jour des actions GitHub et des paquets NuGet, une semaine après leur sortie. Les mises à jour mineures et les correctifs NuGet sont fusionnés automatiquement quand les contrôles obligatoires sont verts ; le reste se fusionne à la main.

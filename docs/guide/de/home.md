@@ -5,8 +5,8 @@
 Ihre Karriere auf einen Blick, beim Start angezeigt. Jede Kachel nennt eine Summe und dann die Aufteilung nach Klasse.
 
 - **Fahrer**: Ihr Name, erstes und letztes Rennen, meistgefahrene Strecke und meistgefahrenes Auto sowie Ihre [Fahrerwertung](driver-rating.md).
-- **Aktuelle Form**: Ihre letzten 10 Rennen als Punkte und ein Link zum letzten.
-- **Erfolge**: Rennen, Siege, Podien, Top 5, Top 10 und Durchschnittsposition.
+- **Aktuelle Form**: Ihre letzten 10 Rennen als Punkte. Unter jedem zeigt ein Balken die gewonnene (grün) oder verlorene (rot) Wertung; „—“ steht für ein Rennen ohne Wertung. Darunter das letzte Rennen, seine Wirkung auf Ihre Wertung, der erwartete Platz, die Feldstärke und ein Link zu seinem Event.
+- **Erfolge**: Rennen, Siege, Podien, Top 5, Top 10 und Durchschnittsposition. Jede Kachel nennt alle gefahrenen Klassen; die ohne Ergebnis sind ausgegraut.
 - **Fahrleistung**: Runden, Kilometer und Zeit auf der Strecke.
 - **Qualifying & Start**: Poles, durchschnittliche Qualifying-Position, im Rennen gewonnene Plätze.
 - **Ausfälle**: Ausfälle, Disqualifikationen, nicht gewertete Rennen und ihre Ursachen.

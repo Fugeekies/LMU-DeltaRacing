@@ -130,6 +130,18 @@
   <data name="Home.RecentFormLabel" xml:space="preserve">
     <value>Últimas carreras, de la más reciente a la más antigua</value>
   </data>
+  <data name="Home.RecentFormNote" xml:space="preserve">
+    <value>Rating ganado o perdido en cada carrera, la más reciente a la izquierda</value>
+  </data>
+  <data name="Home.LastRaceRating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Home.LastRaceExpectedPlace" xml:space="preserve">
+    <value>Puesto esperado</value>
+  </data>
+  <data name="Home.LastRaceFieldStrength" xml:space="preserve">
+    <value>Nivel de la parrilla</value>
+  </data>
   <data name="Home.LastRace" xml:space="preserve">
     <value>ÚLTIMA CARRERA</value>
   </data>

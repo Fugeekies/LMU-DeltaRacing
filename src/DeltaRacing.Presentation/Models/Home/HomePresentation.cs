@@ -1,6 +1,7 @@
 using DeltaRacing.Domain.Entities;
 using DeltaRacing.Presentation.Localization;
 using DeltaRacing.Presentation.Models.RaceDetails;
+using DeltaRacing.Presentation.Models.Rating;
 
 namespace DeltaRacing.Presentation.Models.Home;
 
@@ -65,6 +66,21 @@ public static class HomePresentation
             FirstRaceAt = races.Length == 0 ? null : races.Min(result => result.Session.StartedAt),
             LastRaceAt = races.Length == 0 ? null : races.Max(result => result.Session.StartedAt)
         };
+    }
+
+    /// <summary>
+    /// Joins the races of the recent form with their rating changes, read from the rating page: no
+    /// rating is calculated here.
+    /// </summary>
+    /// <param name="recentForm">The last races, most recent first.</param>
+    /// <param name="rating">The rating page of the same driver, or <see langword="null"/> without any rated race.</param>
+    public static IReadOnlyList<HomeFormRace> CreateForm(IReadOnlyList<HomeFormEntry> recentForm, DriverRatingView? rating)
+    {
+        ArgumentNullException.ThrowIfNull(recentForm);
+
+        return recentForm
+            .Select(entry => new HomeFormRace(entry, rating?.Timeline.FirstOrDefault(race => race.SessionId == entry.SessionId)))
+            .ToArray();
     }
 
     private static IEnumerable<SessionResult> GetResults(IEnumerable<Session> sessions, string? userName)
@@ -163,7 +179,10 @@ public static class HomePresentation
             result.Car,
             result.Rank,
             result.Kind,
-            result.Driver.BestLap);
+            result.Driver.BestLap)
+        {
+            SessionId = result.Session.Id
+        };
 
     private static string? FindEventId(IEnumerable<Session> sessions, string? userName, Session race) =>
         RaceEventPresentation.CreateEvents(sessions, userName)

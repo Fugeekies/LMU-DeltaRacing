@@ -130,6 +130,18 @@
   <data name="Home.RecentFormLabel" xml:space="preserve">
     <value>Last races, from the most recent to the oldest</value>
   </data>
+  <data name="Home.RecentFormNote" xml:space="preserve">
+    <value>Rating won or lost in each race, the most recent on the left</value>
+  </data>
+  <data name="Home.LastRaceRating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Home.LastRaceExpectedPlace" xml:space="preserve">
+    <value>Expected place</value>
+  </data>
+  <data name="Home.LastRaceFieldStrength" xml:space="preserve">
+    <value>Field strength</value>
+  </data>
   <data name="Home.LastRace" xml:space="preserve">
     <value>LAST RACE</value>
   </data>

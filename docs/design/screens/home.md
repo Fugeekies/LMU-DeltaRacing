@@ -1,6 +1,6 @@
 ## 6. 🏠 Menu : Accueil (`Home.razor`)
 
-> Spécification alignée sur le code au 26/10/2026 (`Home.razor`, `HomePresentation.cs`).
+> Spécification alignée sur le code au 29/12/2026 (`Home.razor`, `HomePresentation.cs`, `HomeFormLayout.cs`).
 
 ### Description
 Nouvelle page d'arrivée de l'application (route `/`), première entrée de la barre de navigation (voir `design-system.md`, § 2 ter). C'est un tableau de bord de la carrière du pilote sélectionné (voir Options) : une grille de tuiles regroupées en sections, chaque compteur affichant son total puis sa ventilation par catégorie.
@@ -19,6 +19,7 @@ Nouvelle page d'arrivée de l'application (route `/`), première entrée de la b
   * `None` : **non classé**, compté dans le total de courses avec son propre compteur, mais jamais dans victoires, podiums, tops, abandons ni positions moyennes.
 * **Position officielle :** victoire, podium, top 5 et top 10 utilisent la `ClassPosition` écrite par LMU, mais seulement pour les courses terminées. Un abandon (`DNF`), une disqualification (`DQ`) ou une course non classée (`None`) n'y comptent pas, même avec une position en classe : LMU classe P1 une voiture seule dans sa catégorie qui abandonne après 0 tour. Ils restent comptés dans le total de courses et dans leur propre compteur. La même règle vaut pour la mise en avant du classement dans « Mes courses ».
 * **Ventilation par catégorie :** sous chaque total, une ligne par catégorie à valeur non nulle : point lumineux à la couleur de la catégorie, nom, valeur en gras et pourcentage du total en gris, puis une jauge de 4 px (dégradé de la couleur de la catégorie) remplie selon ce pourcentage. Les tuiles larges rangent les lignes en colonnes (150 px minimum chacune). Sous chaque moyenne (position moyenne, position moyenne en qualif, places gagnées), la ligne s'arrête à la valeur, sans pourcentage ni jauge : ses parts ne s'additionnent pas. Ordre : Hypercar, LMP2, LMP3, LMGTE, LMGT3, puis les classes inconnues. Rien n'est affiché quand le total vaut 0.
+* **Catégories du Palmarès (décision du 29/12/2026) :** par exception, ses six tuiles listent toutes les catégories de la tuile COURSES, dans le même ordre. Une catégorie sans résultat reste affichée, grisée (`0`, ou `—` pour la position moyenne) : les lignes sont alignées et se comparent d'une tuile à l'autre.
 * **Info-bulle au survol :** survoler une ligne d'un total affiche l'info-bulle du navigateur « catégorie : valeur (pourcentage du total) », par exemple `LMGT3 : 42 (48.3 %)`. Les moyennes n'en ont pas : leurs parts ne représentent pas un pourcentage du total.
 * **Ordre des sections :** sous le titre « Accueil », un bandeau avec la tuile **Pilote** à gauche et la tuile **Forme récente** à droite (l'une sous l'autre en dessous de 1 120 px), puis, chacune sur toute la largeur : Palmarès, Roulage, Qualification & départ, Abandons.
 
@@ -75,7 +76,9 @@ Libellés des causes : `Accident` → Accident, `Engine` → Moteur, `Suspension
 * Les **10 dernières courses**, de la plus récente à la plus ancienne, en pastilles : `P1`…`Pn` (position en classe), `DNF`, `DQ` ou `NC`.
 * Couleur des pastilles : violet `#b066ff` pour une victoire, vert `#22c55e` pour un podium, neutre sinon, rouge `#ef4444` pour DNF / DQ, gris `#8b949e` pour NC.
 * Au survol : date, circuit, catégorie et voiture.
-* Sous les pastilles, la **dernière course** : date, circuit, voiture, position en classe, statut, meilleur tour, et un lien vers son événement dans « Détail des courses ».
+* **Cote de chaque course (décision du 29/12/2026) :** les 10 courses occupent toute la largeur, une colonne chacune. Sous la pastille, une barre verte vers le haut (points gagnés) ou rouge vers le bas (points perdus), puis la valeur arrondie. Toutes les barres ont la même échelle ; la ligne du zéro se place selon les courses affichées. Une course sans cote affiche `—`, sans barre. Si aucune des courses n'est notée, seules les pastilles restent. Les valeurs viennent de `DriverRatingView.Timeline`, sans calcul ici.
+* En dessous de 700 px, les courses passent sur deux lignes de cinq.
+* Sous les pastilles, la **dernière course** : date, circuit, voiture, position en classe, statut, meilleur tour, et un lien vers son événement dans « Détail des courses ». À droite, si elle est notée : la cote gagnée ou perdue, la place attendue et la force du plateau (mêmes valeurs que « Détail des courses »).
 
 #### Couleurs
 Couleurs des catégories dans les lignes de ventilation (voir `design-system.md`, section 4) : Hypercar `#c8102e`, LMP2 `#144a94`, LMP3 `#623078`, LMGTE `#15803d`, LMGT3 `#d97706`, classe inconnue en gris `#8b949e`. Les causes d'abandon utilisent, dans l'ordre de fréquence, `#f97316`, `#38bdf8`, `#facc15`, `#f472b6` et `#94a3b8`.
@@ -104,11 +107,14 @@ Les valeurs sont des exemples. Les lignes `[catégorie] valeur` schématisent la
 │                                                                                                                                  │
 │  ┌──────────────────────────────────────────────────┐ ┌───────────────────────────────────────────────────────────────────────┐  │
 │  │ PILOTE                                           │ │ FORME RÉCENTE                                                         │  │
-│  │ Driver Tom                                       │ │ (P2) (P7) (DNF) (P1) (P11) (P4) (NC) (P3) (P9) (P6)                   │  │
-│  │ En piste du 06/08/2025 au 16/10/2026             │ │ ───────────────────────────────────────────────────────────────────── │  │
+│  │ Driver Tom                                       │ │ (P2)  (P7)  (DNF) (P1)  (P11) (P4)  (NC)  (P3)  (P9)  (P6)            │  │
+│  │ En piste du 06/08/2025 au 16/10/2026             │ │  ▆     ▂           █           ▃           ▅           ▂              │  │
+│  │                                                  │ │              ▆           ▃                 ▂                          │  │
+│  │                                                  │ │ +15   +4   −14   +24   −6    +8    —    +12   −3    +5                │  │
+│  │                                                  │ │ ───────────────────────────────────────────────────────────────────── │  │
 │  │ ──────────────────────────────────────────────── │ │ DERNIÈRE COURSE                                                       │  │
 │  │ CIRCUIT FAVORI           VOITURE FAVORITE        │ │ 16/10/2026 21:00 · Spa · BMW M4 LMGT3                                 │  │
-│  │ Circuit de la Sarthe     McLaren 720S LMGT3 Evo  │ │ P2 en classe · Arrivé · 2:18.104   Voir l'événement →                 │  │
+│  │ Circuit de la Sarthe     McLaren 720S LMGT3 Evo  │ │ P2 en classe · Arrivé · 2:18.104   Cote +15 · Attendue 6.4 · 1 512    │  │
 │  │ 18 courses · 2 V · 4 pod. 31 courses · 2 V · 6 p.│ │                                                                       │  │
 │  └──────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────┘  │
 │                                                                                                                                  │
