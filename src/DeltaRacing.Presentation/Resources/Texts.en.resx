@@ -130,6 +130,18 @@
   <data name="Home.RecentFormLabel" xml:space="preserve">
     <value>Last races, from the most recent to the oldest</value>
   </data>
+  <data name="Home.RecentFormNote" xml:space="preserve">
+    <value>Rating won or lost in each race, the most recent on the left</value>
+  </data>
+  <data name="Home.LastRaceRating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Home.LastRaceExpectedPlace" xml:space="preserve">
+    <value>Expected place</value>
+  </data>
+  <data name="Home.LastRaceFieldStrength" xml:space="preserve">
+    <value>Field strength</value>
+  </data>
   <data name="Home.LastRace" xml:space="preserve">
     <value>LAST RACE</value>
   </data>
@@ -289,8 +301,11 @@
   <data name="MyRaces.RaceBestLap" xml:space="preserve">
     <value>RACE BEST LAP</value>
   </data>
-  <data name="MyRaces.RaceDelta" xml:space="preserve">
-    <value>RACE DELTA (n-1)</value>
+  <data name="MyRaces.Gap" xml:space="preserve">
+    <value>GAP (n-1)</value>
+  </data>
+  <data name="MyRaces.BestRaceLap" xml:space="preserve">
+    <value>best race lap</value>
   </data>
   <data name="MyRaces.Laps" xml:space="preserve">
     <value>LAPS</value>
@@ -300,9 +315,6 @@
   </data>
   <data name="MyRaces.QualifyingBestLap" xml:space="preserve">
     <value>QUALIFYING BEST LAP</value>
-  </data>
-  <data name="MyRaces.QualifyingDelta" xml:space="preserve">
-    <value>QUALIFYING DELTA (n-1)</value>
   </data>
   <data name="MyRaces.TrackHistory" xml:space="preserve">
     <value>History of {0}</value>
@@ -492,6 +504,9 @@
   </data>
   <data name="Progression.PeriodLabel" xml:space="preserve">
     <value>Period</value>
+  </data>
+  <data name="Progression.Plotted" xml:space="preserve">
+    <value>plotted</value>
   </data>
   <data name="Progression.PlottedValue" xml:space="preserve">
     <value>PLOTTED VALUE</value>
@@ -686,19 +701,19 @@
     <value>DATE</value>
   </data>
   <data name="DrivingProfile.MostHitDrivers" xml:space="preserve">
-    <value>Drivers you hit most</value>
+    <value>DRIVERS YOU HIT MOST</value>
   </data>
   <data name="DrivingProfile.NoVehicleContact" xml:space="preserve">
     <value>No contact with a car.</value>
   </data>
   <data name="DrivingProfile.ObstaclesTitle" xml:space="preserve">
-    <value>Obstacles</value>
+    <value>OBSTACLES</value>
   </data>
   <data name="DrivingProfile.NoObstacleContact" xml:space="preserve">
     <value>No contact with an obstacle.</value>
   </data>
   <data name="DrivingProfile.PenaltyReasons" xml:space="preserve">
-    <value>Penalty reasons</value>
+    <value>PENALTY REASONS</value>
   </data>
   <data name="DrivingProfile.NoPenalty" xml:space="preserve">
     <value>No penalty.</value>
@@ -725,7 +740,28 @@
     <value>Your last {0} races</value>
   </data>
   <data name="DrivingProfile.Others" xml:space="preserve">
-    <value>Other drivers: {0} · {1} in total</value>
+    <value>Others</value>
+  </data>
+  <data name="DrivingProfile.PercentFewer" xml:space="preserve">
+    <value>{0}% fewer</value>
+  </data>
+  <data name="DrivingProfile.PercentMore" xml:space="preserve">
+    <value>{0}% more</value>
+  </data>
+  <data name="DrivingProfile.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="DrivingProfile.ThanOthers" xml:space="preserve">
+    <value>than the others</value>
+  </data>
+  <data name="DrivingProfile.SameAsOthers" xml:space="preserve">
+    <value>As many as the others</value>
+  </data>
+  <data name="DrivingProfile.Total" xml:space="preserve">
+    <value>{0} in total</value>
+  </data>
+  <data name="DrivingProfile.You" xml:space="preserve">
+    <value>You</value>
   </data>
   <data name="DrivingProfile.Sector" xml:space="preserve">
     <value>Sector {0}</value>
@@ -1541,10 +1577,10 @@
     <value>{0}% of your contacts happen at the start or on the first lap.</value>
   </data>
   <data name="DrivingProfile.TakeawayMedianLoss" xml:space="preserve">
-    <value>A lap with a contact costs you {0} s on median.</value>
+    <value>A lap with a contact costs you {0} on median.</value>
   </data>
   <data name="DrivingProfile.TakeawayCircuit" xml:space="preserve">
-    <value>{0} is the track that costs you most: {1} s lost on laps with a contact.</value>
+    <value>{0} is the track that costs you most: {1} lost on laps with a contact.</value>
   </data>
   <data name="DrivingProfile.TakeawayDamage.One" xml:space="preserve">
     <value>{0} contact damaged your car.</value>

@@ -1,0 +1,368 @@
+/* Home page (Home.razor). */
+
+.home-section {
+    min-width: 0;
+    margin-bottom: 1.5rem;
+}
+
+.home-section > .eyebrow {
+    margin-bottom: 0.7rem;
+}
+
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.home-driver {
+    border-top: 2px solid var(--accent);
+}
+
+.home-driver-name {
+    margin: 0 0 0.3rem;
+    font-size: 1.6rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.home-rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+}
+
+.home-rating .summary-label {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.home-rating strong {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    transition: color 120ms ease;
+}
+
+.home-rating:hover strong,
+.home-rating:focus-visible strong {
+    color: var(--accent);
+}
+
+.home-favorites {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+}
+
+.home-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.home-tile {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    backdrop-filter: blur(6px);
+}
+
+.home-tile-wide {
+    grid-column: span 2;
+}
+
+.home-tile .summary-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.64rem;
+}
+
+.home-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.7rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.home-unit,
+.home-rate {
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+p.home-rate {
+    margin: 0.3rem 0 0;
+}
+
+.home-favorite-item p {
+    margin: 0;
+}
+
+.home-favorite {
+    font-size: 0.95rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Breakdown of a home tile: one line per category or cause, its value, then for a share of a total
+   its percentage and a gauge. Wide tiles lay the lines out in columns. */
+.home-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.55rem 1.5rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-breakdown-row {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.3rem 0.6rem;
+}
+
+.home-breakdown-label {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.45rem;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.74rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-breakdown-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: 0 0 0.5rem;
+    border-radius: 50%;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--category-color) 70%, transparent);
+}
+
+.home-breakdown-value {
+    color: var(--text);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.home-breakdown-share {
+    margin-left: 0.35rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.home-breakdown-track {
+    position: relative;
+    height: 4px;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 6%);
+}
+
+/* A share too small to see still shows a sliver of its color. Nested, so that the gradient wins
+   over the flat background of the category classes declared further down. */
+.home-breakdown-track .home-breakdown-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: max(var(--share), 3px);
+    border-radius: 99px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--category-color) 70%, transparent), var(--category-color));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--category-color) 55%, transparent);
+}
+
+/* A category without any result keeps its line, dimmed, without the sliver of a small share. */
+.home-breakdown-row.is-empty {
+    opacity: 0.55;
+}
+
+.home-breakdown-row.is-empty .home-breakdown-fill {
+    display: none;
+}
+
+.home-breakdown-row:hover .home-breakdown-label {
+    color: var(--text);
+}
+
+.cause-0 { --category-color: #f97316; background: var(--category-color); }
+
+.cause-1 { --category-color: #38bdf8; background: var(--category-color); }
+
+.cause-2 { --category-color: #facc15; background: var(--category-color); }
+
+.cause-3 { --category-color: #f472b6; background: var(--category-color); }
+
+.cause-4 { --category-color: #94a3b8; background: var(--category-color); }
+
+/* Recent form: one column per race, its result, then the rating won (up) or lost (down) around the
+   zero line, placed by --baseline. */
+.home-form-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.1rem 1rem;
+    margin-bottom: 0.6rem;
+}
+
+.home-form-head p {
+    margin: 0;
+}
+
+.home-form-races {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0.75rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-form-race {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.home-form-race .form-pill {
+    width: 100%;
+    min-width: 0;
+    max-width: 3.6rem;
+}
+
+.home-form-track {
+    position: relative;
+    width: 100%;
+    height: 84px;
+}
+
+.home-form-track::before {
+    position: absolute;
+    top: var(--baseline);
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--border);
+    content: "";
+}
+
+.home-form-bar {
+    position: absolute;
+    left: 50%;
+    width: min(1.5rem, 70%);
+    height: var(--size);
+    transform: translateX(-50%);
+}
+
+.home-form-bar.is-gain {
+    bottom: calc(100% - var(--baseline));
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--green) 35%, transparent), var(--green));
+}
+
+.home-form-bar.is-loss {
+    top: var(--baseline);
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--red) 35%, transparent), var(--red));
+}
+
+.home-form-change {
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+
+.last-race {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+}
+
+.last-race p {
+    margin: 0 0 0.3rem;
+}
+
+.last-race-result {
+    color: var(--muted);
+}
+
+.last-race-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.75rem;
+    margin: 0;
+}
+
+.last-race-facts dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.last-race-facts dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.last-race-link {
+    margin-left: 0.5rem;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+@media (max-width: 1120px) {
+    .home-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .home-form-races {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .last-race {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .home-tiles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-tile-wide {
+        grid-column: auto;
+    }
+}

@@ -1,0 +1,110 @@
+/* Colors, elements without a class and rules valid everywhere. */
+
+:root {
+    color-scheme: dark;
+    --background: #0e1116;
+    --surface: rgb(14 17 22 / 85%);
+    --surface-raised: #1f242c;
+    --border: #30363d;
+    --text: #f0f6fc;
+    --muted: #8b949e;
+    --accent: #e11d48;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --purple: #b066ff;
+    /* Bronze is a copper, redder than the gold, so that P1 and P3 do not look alike. The gold
+       keeps its muted tone: a brighter one would read as the WEC yellow of the sectors. */
+    --gold: #d4af37;
+    --silver: #c0c7d1;
+    --bronze: #d2733f;
+    --top5: #60a5fa;
+    /* Platinum is an ice blue: a white platinum would read as the silver of P2. */
+    --platinum: #67e8f9;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 360px;
+    background: var(--background);
+}
+
+body {
+    min-width: 360px;
+    margin: 0;
+    background: linear-gradient(135deg, #0d1b2a 0%, #0e1116 50%, #3a0d18 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+a,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.eyebrow,
+.summary-label {
+    margin: 0 0 0.45rem;
+    color: var(--accent);
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    margin-bottom: 0.35rem;
+    font-size: clamp(1.8rem, 3vw, 2.35rem);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+h3 {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Read by screen readers only, such as the header of a column of links. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

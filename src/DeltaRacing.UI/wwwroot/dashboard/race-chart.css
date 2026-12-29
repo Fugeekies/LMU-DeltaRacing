@@ -1,0 +1,214 @@
+/* Race story chart (RaceStoryChart.razor), whose lines the lap times chart uses too. */
+
+.story-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.story-summary strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.story-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 0.5rem;
+}
+
+.story-grid {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.story-axis {
+    fill: var(--muted);
+    font-size: 12px;
+}
+
+.race-chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.race-chart-count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.race-chart-stepper span {
+    padding: 0.45rem 0.8rem;
+    border-right: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.race-chart-stepper span.is-active {
+    color: var(--text);
+}
+
+/* One line per car: the followed driver in white on top, the selected driver in red, the others
+   grey until hovered. A wide transparent copy of each line makes it easy to hover and click. */
+.race-line {
+    cursor: pointer;
+}
+
+.race-line.race-line-focus {
+    cursor: default;
+}
+
+.race-line-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 10;
+    pointer-events: stroke;
+}
+
+.race-line-path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 120ms ease, stroke-width 120ms ease, opacity 120ms ease;
+}
+
+.race-line-other .race-line-path {
+    stroke: var(--muted);
+    stroke-width: 1.4;
+    opacity: 0.55;
+}
+
+.race-line-other:hover .race-line-path {
+    stroke: var(--top5);
+    stroke-width: 2.5;
+    opacity: 1;
+}
+
+.race-line-player .race-line-path {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+}
+
+.race-line-focus .race-line-path {
+    stroke: var(--text);
+    stroke-width: 3;
+}
+
+.race-line-label {
+    fill: var(--muted);
+    font-size: 11px;
+}
+
+.race-line-focus .race-line-label {
+    fill: var(--text);
+    font-weight: 700;
+}
+
+.race-line-player .race-line-label {
+    fill: var(--accent);
+    font-weight: 700;
+}
+
+.race-line-other:hover .race-line-label {
+    fill: var(--top5);
+}
+
+.race-line-retired {
+    fill: var(--red);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.race-line-swatch {
+    width: 18px;
+    border-top: 3px solid var(--muted);
+}
+
+.race-line-swatch.race-line-focus {
+    border-color: var(--text);
+}
+
+.race-line-swatch.race-line-player {
+    border-color: var(--accent);
+}
+
+.story-pit {
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+}
+
+.story-marker {
+    stroke: var(--text);
+    stroke-width: 1;
+    cursor: help;
+}
+
+.story-damage {
+    fill: var(--red);
+    background: var(--red);
+}
+
+.story-contact {
+    fill: #f97316;
+    background: #f97316;
+}
+
+.story-obstacle {
+    fill: var(--yellow);
+    background: var(--yellow);
+}
+
+.story-penalty {
+    fill: var(--purple);
+    background: var(--purple);
+}
+
+.story-limit {
+    fill: var(--muted);
+    background: var(--muted);
+}
+
+.story-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+}
+
+.story-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.story-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.story-pit-swatch {
+    border-radius: 0;
+    border-left: 2px dashed var(--muted);
+}
+
+/* The button that opens the lap by lap analysis, at the end of the race story settings. */
+.race-chart-analysis.button {
+    min-height: 32px;
+    padding: 0.4rem 0.75rem;
+}

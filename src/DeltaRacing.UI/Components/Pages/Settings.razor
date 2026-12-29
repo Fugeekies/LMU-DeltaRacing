@@ -15,241 +15,257 @@
     </div>
 </section>
 
-<section class="panel settings-panel" aria-labelledby="results-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.FilesEyebrow"]</p>
-            <h2 id="results-settings-heading">@T["Settings.ResultsFolder"]</h2>
-        </div>
-    </div>
+<div class="options-grid">
+    <div class="options-column">
+        <section class="panel settings-panel" aria-labelledby="results-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.FilesEyebrow"]</p>
+                    <h2 id="results-settings-heading">@T["Settings.ResultsFolder"]</h2>
+                </div>
+            </div>
 
-    <div class="settings-content">
-        <label class="settings-label" for="results-directory">
-            @T["Settings.FolderPath"] <span>(UserData/Log/Results)</span>
-        </label>
-        <div class="directory-picker">
-            <input id="results-directory"
-                   class="settings-input"
-                   type="text"
-                   @bind="resultsDirectory"
-                   @bind:after="ValidateSelectedDirectory"
-                   placeholder="@GetDefaultDirectoryPlaceholder()"
-                   autocomplete="off"
-                   spellcheck="false" />
-            <button class="button button-secondary"
-                    type="button"
-                    @onclick="BrowseForDirectoryAsync"
-                    disabled="@(!OperatingSystem.IsWindows() || isBusy)">
-                @T["Settings.Browse"]
-            </button>
-        </div>
+            <div class="settings-content">
+                <label class="settings-label" for="results-directory">
+                    @T["Settings.FolderPath"] <span>(UserData/Log/Results)</span>
+                </label>
+                <div class="directory-picker">
+                    <input id="results-directory"
+                           class="settings-input"
+                           type="text"
+                           @bind="resultsDirectory"
+                           @bind:after="ValidateSelectedDirectory"
+                           placeholder="@GetDefaultDirectoryPlaceholder()"
+                           autocomplete="off"
+                           spellcheck="false" />
+                    <button class="button button-secondary"
+                            type="button"
+                            @onclick="BrowseForDirectoryAsync"
+                            disabled="@(!OperatingSystem.IsWindows() || isBusy)">
+                        @T["Settings.Browse"]
+                    </button>
+                </div>
 
-        @if (directoryStatus is not null)
-        {
-            <div class="directory-status @(directoryStatus.IsValid ? "status-valid" : "status-invalid")"
-                 role="status"
-                 aria-live="polite">
-                <span class="status-dot @(directoryStatus.IsValid ? "is-live" : "is-error")" aria-hidden="true"></span>
-                @if (directoryStatus.IsValid)
+                @if (directoryStatus is not null)
                 {
-                    <span>@T["Settings.ValidFolder", directoryStatus.XmlFileCount]</span>
-                    <code>@directoryStatus.DirectoryPath</code>
+                    <div class="directory-status @(directoryStatus.IsValid ? "status-valid" : "status-invalid")"
+                         role="status"
+                         aria-live="polite">
+                        <span class="status-dot @(directoryStatus.IsValid ? "is-live" : "is-error")" aria-hidden="true"></span>
+                        @if (directoryStatus.IsValid)
+                        {
+                            <span>@T["Settings.ValidFolder", directoryStatus.XmlFileCount]</span>
+                            @* Told only when it is not the path of the field: found automatically, or typed as a relative path. *@
+                        @if (!string.Equals(directoryStatus.DirectoryPath, resultsDirectory, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <code>@directoryStatus.DirectoryPath</code>
+                        }
+                        }
+                        else
+                        {
+                            <span>@T["Settings.InvalidFolder"]</span>
+                            <span>@directoryStatus.ErrorMessage</span>
+                        }
+                    </div>
                 }
                 else
                 {
-                    <span>@T["Settings.InvalidFolder"]</span>
-                    <span>@directoryStatus.ErrorMessage</span>
+                    <div class="directory-status">
+                        <span class="status-dot is-idle" aria-hidden="true"></span>
+                        <span>@T["Settings.CheckFolder"]</span>
+                    </div>
                 }
+
+                <div class="settings-actions">
+                    <button class="button button-primary"
+                            type="button"
+                            @onclick="ApplyResultsDirectoryAsync"
+                            disabled="@(isBusy || directoryStatus is { IsValid: false })">
+                        @(isReloading ? T["Settings.Loading"] : T["Settings.Apply"])
+                    </button>
+                    <span class="settings-help">@T["Settings.ApplyHelp"]</span>
+                    @if (!OperatingSystem.IsWindows())
+                    {
+                        <span class="settings-help">@T["Settings.PickerWindowsOnly"]</span>
+                    }
+                </div>
             </div>
-        }
-        else
-        {
-            <div class="directory-status">
-                <span class="status-dot is-idle" aria-hidden="true"></span>
-                <span>@T["Settings.CheckFolder"]</span>
+        </section>
+
+        <section class="panel settings-panel" aria-labelledby="watcher-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.WatcherEyebrow"]</p>
+                    <h2 id="watcher-settings-heading">@T["Settings.AutoStart"]</h2>
+                </div>
             </div>
-        }
+            <div class="settings-content watcher-preference">
+                <label class="settings-checkbox">
+                    <input type="checkbox" @bind="watchOnStartup" @bind:after="SaveWatchOnStartup" disabled="@isBusy" />
+                    <span>@T["Settings.AutoStartLabel"]</span>
+                </label>
+                <p class="settings-help">@T["Settings.AutoStartHelp"]</p>
+            </div>
+        </section>
 
-        <div class="settings-actions">
-            <button class="button button-primary"
-                    type="button"
-                    @onclick="ApplyResultsDirectoryAsync"
-                    disabled="@(isBusy || directoryStatus is { IsValid: false })">
-                @(isReloading ? T["Settings.Loading"] : T["Settings.Apply"])
-            </button>
-            <span class="settings-help">@T["Settings.ApplyHelp"]</span>
-            @if (!OperatingSystem.IsWindows())
-            {
-                <span class="settings-help">@T["Settings.PickerWindowsOnly"]</span>
-            }
-        </div>
-    </div>
-</section>
+        <section class="panel settings-panel" aria-labelledby="practice-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.DataEyebrow"]</p>
+                    <h2 id="practice-settings-heading">@T["Settings.LoadedSessions"]</h2>
+                </div>
+            </div>
+            <div class="settings-content">
+                <label class="settings-checkbox">
+                    <input type="checkbox" @bind="loadPracticeSessions" @bind:after="SaveLoadPracticeSessionsAsync" disabled="@isBusy" />
+                    <span>@T["Settings.PracticeLabel"]</span>
+                </label>
+                <p class="settings-help">@T["Settings.PracticeHelp"]</p>
+                <label class="settings-checkbox">
+                    <input type="checkbox" @bind="loadRaceWeekendSessions" @bind:after="SaveLoadRaceWeekendSessionsAsync" disabled="@isBusy" />
+                    <span>@T["Settings.RaceWeekendLabel"]</span>
+                </label>
+                <p class="settings-help">@T["Settings.RaceWeekendHelp"]</p>
+            </div>
+        </section>
 
-<section class="panel settings-panel" aria-labelledby="language-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.LanguageEyebrow"]</p>
-            <h2 id="language-settings-heading">@T["Settings.LanguageTitle"]</h2>
-        </div>
+        <UpdateSettingsPanel />
     </div>
-    <div class="settings-content">
-        <label class="settings-label" for="language">@T["Settings.Language"]</label>
-        <select id="language" class="settings-input" value="@UiLanguage.Current" @onchange="SaveLanguage" disabled="@isBusy">
-            @foreach (var language in UiLanguage.Supported)
-            {
-                <option value="@language">@UiLanguage.NativeName(language)</option>
-            }
-        </select>
-        <label class="settings-label" for="date-format">@T["Settings.DateFormat"]</label>
-        <select id="date-format" class="settings-input" value="@DisplayFormat.DateFormat" @onchange="SaveDateFormat" disabled="@isBusy">
-            @foreach (var option in DateFormatOptions.All)
-            {
-                <option value="@option">@DescribeDateFormat(option)</option>
-            }
-        </select>
-        <p class="settings-help">@T["Settings.LanguageHelp"]</p>
-    </div>
-</section>
 
-<section class="panel settings-panel" aria-labelledby="driver-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.DriverEyebrow"]</p>
-            <h2 id="driver-settings-heading">@T["Settings.MainDriver"]</h2>
-        </div>
-    </div>
-    <div class="settings-content">
-        <label class="settings-label" for="user-name">@T["Settings.MainDriverLabel"]</label>
-        <select id="user-name"
-                class="settings-input"
-                value="@selectedUserName"
-                @onchange="SaveSelectedUserName"
-                disabled="@(State.IsLoading || State.DriverFrequencies.Count == 0)">
-            @if (string.IsNullOrWhiteSpace(selectedUserName))
-            {
-                <option value="">@T["Settings.DetectionPending"]</option>
-            }
-            else if (!State.DriverFrequencies.Any(driver =>
-                string.Equals(driver.Name, selectedUserName, StringComparison.OrdinalIgnoreCase)))
-            {
-                <option value="@selectedUserName">@T["Settings.AbsentDriver", selectedUserName]</option>
-            }
-            @foreach (var driver in State.DriverFrequencies)
-            {
-                <option value="@driver.Name">
-                    @T["Settings.DriverFrequency", driver.Name, driver.Percentage.ToString("P1"), driver.AppearanceCount, driver.TotalResults]
-                </option>
-            }
-        </select>
-        <p class="settings-help">@T["Settings.MainDriverHelp"]</p>
-    </div>
-</section>
-
-<section class="panel settings-panel" aria-labelledby="merge-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.MergeEyebrow"]</p>
-            <h2 id="merge-settings-heading">@T["Settings.Merge"]</h2>
-        </div>
-    </div>
-    <div class="settings-content">
-        <p class="settings-help">@T["Settings.MergeHelp"]</p>
-        <div class="merge-picker">
-            <label class="settings-label">
-                @T["Settings.MergeFrom"]
-                <select class="settings-input" @bind="mergeFrom" @bind:after="UpdateMergeWarning" disabled="@(isBusy || State.DriverFrequencies.Count == 0)">
-                    <option value="">@T["Settings.ChooseDriver"]</option>
+    <div class="options-column">
+        <section class="panel settings-panel" aria-labelledby="driver-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.DriverEyebrow"]</p>
+                    <h2 id="driver-settings-heading">@T["Settings.MainDriver"]</h2>
+                </div>
+            </div>
+            <div class="settings-content">
+                <label class="settings-label" for="user-name">@T["Settings.MainDriverLabel"]</label>
+                <select id="user-name"
+                        class="settings-input"
+                        value="@selectedUserName"
+                        @onchange="SaveSelectedUserName"
+                        disabled="@(State.IsLoading || State.DriverFrequencies.Count == 0)">
+                    @if (string.IsNullOrWhiteSpace(selectedUserName))
+                    {
+                        <option value="">@T["Settings.DetectionPending"]</option>
+                    }
+                    else if (!State.DriverFrequencies.Any(driver =>
+                        string.Equals(driver.Name, selectedUserName, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        <option value="@selectedUserName">@T["Settings.AbsentDriver", selectedUserName]</option>
+                    }
                     @foreach (var driver in State.DriverFrequencies)
                     {
-                        <option value="@driver.Name">@T["Settings.DriverFiles", driver.Name, driver.AppearanceCount]</option>
+                        <option value="@driver.Name">
+                            @T["Settings.DriverFrequency", driver.Name, driver.Percentage.ToString("P1"), driver.AppearanceCount, driver.TotalResults]
+                        </option>
                     }
                 </select>
-            </label>
-            <label class="settings-label">
-                @T["Settings.MergeTo"]
-                <select class="settings-input" @bind="mergeTo" @bind:after="UpdateMergeWarning" disabled="@(isBusy || State.DriverFrequencies.Count == 0)">
-                    <option value="">@T["Settings.ChooseDriver"]</option>
-                    @foreach (var driver in State.DriverFrequencies)
-                    {
-                        <option value="@driver.Name">@T["Settings.DriverFiles", driver.Name, driver.AppearanceCount]</option>
-                    }
-                </select>
-            </label>
-            <button class="button button-primary"
-                    type="button"
-                    @onclick="MergeDrivers"
-                    disabled="@(isBusy || !CanMerge())">
-                @T["Settings.MergeButton"]
-            </button>
-        </div>
-
-        @if (mergeWarningCount > 0)
-        {
-            <div class="notice notice-warning merge-warning" role="alert">
-                <span class="notice-symbol" aria-hidden="true">!</span>
-                <p>@T["Settings.MergeWarning", mergeWarningCount]</p>
+                <p class="settings-help">@T["Settings.MainDriverHelp"]</p>
             </div>
-        }
+        </section>
 
-        @if (State.DriverMerges.Count > 0)
-        {
-            <ul class="merge-list" aria-label="@T["Settings.MergesLabel"]">
-                @foreach (var merge in State.DriverMerges)
+        <section class="panel settings-panel" aria-labelledby="merge-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.MergeEyebrow"]</p>
+                    <h2 id="merge-settings-heading">@T["Settings.Merge"]</h2>
+                </div>
+            </div>
+            <div class="settings-content">
+                <p class="settings-help">@T["Settings.MergeHelp"]</p>
+                <div class="merge-picker">
+                    <label class="settings-label">
+                        @T["Settings.MergeFrom"]
+                        <select class="settings-input" @bind="mergeFrom" @bind:after="UpdateMergeWarning" disabled="@(isBusy || State.DriverFrequencies.Count == 0)">
+                            <option value="">@T["Settings.ChooseDriver"]</option>
+                            @foreach (var driver in State.DriverFrequencies)
+                            {
+                                <option value="@driver.Name">@T["Settings.DriverFiles", driver.Name, driver.AppearanceCount]</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="settings-label">
+                        @T["Settings.MergeTo"]
+                        <select class="settings-input" @bind="mergeTo" @bind:after="UpdateMergeWarning" disabled="@(isBusy || State.DriverFrequencies.Count == 0)">
+                            <option value="">@T["Settings.ChooseDriver"]</option>
+                            @foreach (var driver in State.DriverFrequencies)
+                            {
+                                <option value="@driver.Name">@T["Settings.DriverFiles", driver.Name, driver.AppearanceCount]</option>
+                            }
+                        </select>
+                    </label>
+                    <button class="button button-primary"
+                            type="button"
+                            @onclick="MergeDrivers"
+                            disabled="@(isBusy || !CanMerge())">
+                        @T["Settings.MergeButton"]
+                    </button>
+                </div>
+
+                @if (mergeWarningCount > 0)
                 {
-                    var sharedSessions = sharedSessionsByMerge.GetValueOrDefault(merge);
-                    <li>
-                        <span><strong>@merge.From</strong> → <strong>@merge.To</strong></span>
-                        @if (sharedSessions > 0)
-                        {
-                            <span class="merge-list-warning" title="@T["Settings.SharedSessionsHint"]">⚠ @T["Settings.SharedSessions", sharedSessions]</span>
-                        }
-                        <button class="button button-secondary" type="button" @onclick="() => CancelMerge(merge.From)" disabled="@isBusy">@T["Settings.CancelMerge"]</button>
-                    </li>
+                    <div class="notice notice-warning merge-warning" role="alert">
+                        <span class="notice-symbol" aria-hidden="true">!</span>
+                        <p>@T["Settings.MergeWarning", mergeWarningCount]</p>
+                    </div>
                 }
-            </ul>
-        }
-    </div>
-</section>
 
-<section class="panel settings-panel watcher-settings" aria-labelledby="watcher-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.WatcherEyebrow"]</p>
-            <h2 id="watcher-settings-heading">@T["Settings.AutoStart"]</h2>
-        </div>
-    </div>
-    <div class="settings-content watcher-preference">
-        <label class="settings-checkbox">
-            <input type="checkbox" @bind="watchOnStartup" @bind:after="SaveWatchOnStartup" disabled="@isBusy" />
-            <span>@T["Settings.AutoStartLabel"]</span>
-        </label>
-        <p class="settings-help">@T["Settings.AutoStartHelp"]</p>
-    </div>
-</section>
+                @if (State.DriverMerges.Count > 0)
+                {
+                    <ul class="merge-list" aria-label="@T["Settings.MergesLabel"]">
+                        @foreach (var merge in State.DriverMerges)
+                        {
+                            var sharedSessions = sharedSessionsByMerge.GetValueOrDefault(merge);
+                            <li>
+                                <span><strong>@merge.From</strong> → <strong>@merge.To</strong></span>
+                                @if (sharedSessions > 0)
+                                {
+                                    <span class="merge-list-warning" title="@T["Settings.SharedSessionsHint"]">⚠ @T["Settings.SharedSessions", sharedSessions]</span>
+                                }
+                                <button class="button button-secondary" type="button" @onclick="() => CancelMerge(merge.From)" disabled="@isBusy">@T["Settings.CancelMerge"]</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
 
-<section class="panel settings-panel" aria-labelledby="practice-settings-heading">
-    <div class="panel-heading">
-        <div>
-            <p class="eyebrow">@T["Settings.DataEyebrow"]</p>
-            <h2 id="practice-settings-heading">@T["Settings.LoadedSessions"]</h2>
-        </div>
+        <section class="panel settings-panel" aria-labelledby="language-settings-heading">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">@T["Settings.LanguageEyebrow"]</p>
+                    <h2 id="language-settings-heading">@T["Settings.LanguageTitle"]</h2>
+                </div>
+            </div>
+            <div class="settings-content">
+                <div class="options-pair">
+                    <div>
+                        <label class="settings-label" for="language">@T["Settings.Language"]</label>
+                        <select id="language" class="settings-input" value="@UiLanguage.Current" @onchange="SaveLanguage" disabled="@isBusy">
+                            @foreach (var language in UiLanguage.Supported)
+                            {
+                                <option value="@language">@UiLanguage.NativeName(language)</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="settings-label" for="date-format">@T["Settings.DateFormat"]</label>
+                        <select id="date-format" class="settings-input" value="@DisplayFormat.DateFormat" @onchange="SaveDateFormat" disabled="@isBusy">
+                            @foreach (var option in DateFormatOptions.All)
+                            {
+                                <option value="@option">@DescribeDateFormat(option)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <p class="settings-help">@T["Settings.LanguageHelp"]</p>
+            </div>
+        </section>
     </div>
-    <div class="settings-content">
-        <label class="settings-checkbox">
-            <input type="checkbox" @bind="loadPracticeSessions" @bind:after="SaveLoadPracticeSessionsAsync" disabled="@isBusy" />
-            <span>@T["Settings.PracticeLabel"]</span>
-        </label>
-        <p class="settings-help">@T["Settings.PracticeHelp"]</p>
-        <label class="settings-checkbox">
-            <input type="checkbox" @bind="loadRaceWeekendSessions" @bind:after="SaveLoadRaceWeekendSessionsAsync" disabled="@isBusy" />
-            <span>@T["Settings.RaceWeekendLabel"]</span>
-        </label>
-        <p class="settings-help">@T["Settings.RaceWeekendHelp"]</p>
-    </div>
-</section>
-
-<UpdateSettingsPanel />
+</div>
 
 <div class="settings-save-row">
     <div class="settings-feedback" role="status" aria-live="polite">@feedbackMessage</div>

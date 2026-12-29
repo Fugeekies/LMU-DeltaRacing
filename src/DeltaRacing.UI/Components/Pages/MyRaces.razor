@@ -89,38 +89,40 @@ else
                         <table class="data-table races-table" data-resizable-columns>
                             <thead>
                                 <tr>
-                                    <th scope="col">@T["Common.Category"]</th>
                                     <th scope="col">@T["MyRaces.DateTime"]</th>
                                     <th scope="col">@T["MyRaces.Car"]</th>
                                     <th scope="col" class="numeric-cell">@T["MyRaces.Result"]</th>
                                     <th scope="col" class="numeric-cell">@T["MyRaces.Grid"]</th>
-                                    <th scope="col" class="numeric-cell">@T["MyRaces.RaceBestLap"]</th>
-                                    <th scope="col" class="numeric-cell">@T["MyRaces.RaceDelta"]</th>
+                                    <th scope="col" class="numeric-cell">@T["MyRaces.RaceBestLap"] <span class="th-sub">@T["MyRaces.Gap"]</span></th>
                                     <th scope="col" class="numeric-cell">@T["MyRaces.Laps"]</th>
                                     <th scope="col" class="numeric-cell">@T["MyRaces.RaceTotalTime"]</th>
-                                    <th scope="col" class="numeric-cell">@T["MyRaces.QualifyingBestLap"]</th>
-                                    <th scope="col" class="numeric-cell">@T["MyRaces.QualifyingDelta"]</th>
+                                    <th scope="col" class="numeric-cell">@T["MyRaces.QualifyingBestLap"] <span class="th-sub">@T["MyRaces.Gap"]</span></th>
                                     <th scope="col"><span class="visually-hidden">@T["MyRaces.Details"]</span></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @* OrderRows keeps each category together: grouping only adds its separator. *@
-                                @foreach (var category in MyRacesFilters.OrderRows(circuit).GroupBy(record => record.Category))
+                                @foreach (var category in MyRacesFilters.GroupByCategory(circuit))
                                 {
-                                    <tr class="category-separator @CategoryStyle.CssClass(category.Key)">
-                                        <td colspan="12">
+                                    <tr class="category-separator @CategoryStyle.CssClass(category.Category)">
+                                        <td colspan="9">
                                             <div class="category-separator-content">
-                                                <span class="category-badge @CategoryStyle.CssClass(category.Key)">@category.Key</span>
+                                                <span class="category-badge @CategoryStyle.CssClass(category.Category)">@category.Category</span>
+                                                @if (category.Races > 0)
+                                                {
+                                                    <span class="category-separator-facts">
+                                                        @Texts.Plural("Common.Races", category.Races)@if (category.BestRaceLap is { } bestLap)
+                                                        {<text> · @T["MyRaces.BestRaceLap"] <strong>@DisplayFormat.Lap(bestLap)</strong></text>}
+                                                    </span>
+                                                }
                                                 <a class="category-separator-link"
-                                                   href="@ProgressionLink.For(circuit.Key.TrackVenue, circuit.Key.TrackCourse, category.Key)"
-                                                   title="@T["MyRaces.SeeCategoryProgression", category.Key]">📈 @T["MyRaces.SeeProgression"]</a>
+                                                   href="@ProgressionLink.For(circuit.Key.TrackVenue, circuit.Key.TrackCourse, category.Category)"
+                                                   title="@T["MyRaces.SeeCategoryProgression", category.Category]">📈 @T["MyRaces.SeeProgression"]</a>
                                             </div>
                                         </td>
                                     </tr>
-                                    @foreach (var record in category)
+                                    @foreach (var record in category.Records)
                                     {
                                         <tr class="@GetPositionClass(record.PositionTier)">
-                                            <td><span class="category-badge @CategoryStyle.CssClass(record.Category)">@record.Category</span></td>
                                             <td class="date-cell">
                                                 @DisplayFormat.DateTime(record.StartedAt)
                                                 @if (RaceNotesPresentation.MyRaceTooltip(record, Notes) is { } noteTooltip)
@@ -142,12 +144,10 @@ else
                                                 @record.ResultLabel
                                             </td>
                                             <td class="numeric-cell">@(record.GridPosition?.ToString() ?? "—")</td>
-                                            <td class="numeric-cell">@DisplayFormat.Lap(record.RaceTime)</td>
-                                            <td class="numeric-cell">@FormatDelta(record.RaceDelta)</td>
+                                            <td class="numeric-cell stacked-cell">@RenderLap(record.RaceTime, record.RaceDelta)</td>
                                             <td class="numeric-cell">@(record.LapsCompleted?.ToString() ?? "—")</td>
                                             <td class="numeric-cell">@DisplayFormat.TotalTime(record.FinishTime)</td>
-                                            <td class="numeric-cell">@DisplayFormat.Lap(record.QualifyingTime)</td>
-                                            <td class="numeric-cell">@FormatDelta(record.QualifyingDelta)</td>
+                                            <td class="numeric-cell stacked-cell">@RenderLap(record.QualifyingTime, record.QualifyingDelta)</td>
                                             <td class="details-cell">
                                                 @if (RaceEventPresentation.FindEventId(record, eventIds) is { } eventId)
                                                 {
@@ -215,24 +215,20 @@ else
         _ => null
     };
 
-    private static RenderFragment FormatDelta(TimeSpan? delta) => builder =>
-    {
-        if (delta is not { } value)
-        {
-            builder.AddContent(0, "—");
-            return;
-        }
+    /// <summary>
+    /// Draws a best lap above its gap to the previous session. The sign and the colour tell a gain from a loss.
+    /// </summary>
+    private static RenderFragment RenderLap(TimeSpan? lap, TimeSpan? delta) =>
+        @<text>
+            <span>@DisplayFormat.Lap(lap)</span>
+            <span class="cell-sub delta-value @GetDeltaClass(delta)">@DisplayFormat.Delta(delta)</span>
+        </text>;
 
-        var cssClass = value < TimeSpan.Zero
-            ? "delta-value delta-gain"
-            : value > TimeSpan.Zero
-                ? "delta-value delta-loss"
-                : "delta-value";
-        var indicator = value < TimeSpan.Zero ? "🟢 " : value > TimeSpan.Zero ? "🔴 " : string.Empty;
-        var text = indicator + DisplayFormat.Delta(value);
-        builder.OpenElement(1, "span");
-        builder.AddAttribute(2, "class", cssClass);
-        builder.AddContent(3, text);
-        builder.CloseElement();
+    private static string GetDeltaClass(TimeSpan? delta) => delta switch
+    {
+        null => "delta-unavailable",
+        { } value when value < TimeSpan.Zero => "delta-gain",
+        { } value when value > TimeSpan.Zero => "delta-loss",
+        _ => string.Empty
     };
 }

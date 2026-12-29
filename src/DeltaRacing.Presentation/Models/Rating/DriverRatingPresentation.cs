@@ -142,7 +142,10 @@ public static class DriverRatingPresentation
             change.ExpectedRank,
             change.FieldStrength,
             change.Before,
-            change.After);
+            change.After)
+        {
+            SessionId = session.Id
+        };
     }
 
     private static IReadOnlyList<RatingLeaderboardRow> CreateLeaderboard(DriverRatingHistory history, string playerName)
@@ -298,6 +301,11 @@ public sealed record RatingRaceEntry(
     double Before,
     double After)
 {
+    /// <summary>
+    /// Gets the identifier of the race session.
+    /// </summary>
+    public Guid SessionId { get; init; }
+
     /// <summary>
     /// Gets the points won (positive) or lost (negative) in the race.
     /// </summary>

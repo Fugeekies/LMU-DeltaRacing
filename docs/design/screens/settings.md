@@ -1,11 +1,14 @@
 ## 4. ⚙️ Menu : Options (`Settings.razor`)
 
-> Spécification alignée sur le code au 05/11/2026 (`Settings.razor`, `UpdateSettingsPanel.razor`, `DashboardOverview.razor`, `DashboardDataService.cs`, `ResultsDirectoryResolver.cs`, `UpdateCheckService.cs`).
+> Spécification alignée sur le code au 29/12/2026 (`Settings.razor`, `UpdateSettingsPanel.razor`, `DashboardOverview.razor`, `DashboardDataService.cs`, `ResultsDirectoryResolver.cs`, `UpdateCheckService.cs`).
 
 ### Description
 Panneau de configuration (route `/settings`) qui permet de choisir le dossier des résultats XML, de recharger les imports, de choisir le pilote principal, de régler la surveillance au démarrage et de suivre les mises à jour. Sous les options, il affiche l'état des imports et les sessions récentes du pilote.
 
 ### Spécifications fonctionnelles
+
+#### Disposition
+Deux colonnes de panneaux (décision du 29/12/2026) : à gauche ce qui concerne les fichiers et l'application (Dossier des résultats XML, Démarrage automatique, Sessions chargées, Mises à jour), à droite le pilote et l'affichage (Pilote principal, Fusion de pilotes, Langue et date). Les deux listes de la fusion, et celles de la langue et de la date, sont côte à côte. Jusqu'à 900 px de large, une seule colonne, celle de gauche d'abord ; jusqu'à 560 px, les listes passent l'une sous l'autre.
 
 #### Panneau « Dossier des résultats XML »
 * Champ de saisie du chemin, validé à la sortie du champ. Placeholder : dossier actuellement chargé, à défaut « Détection automatique du dossier LMU ».
@@ -18,7 +21,7 @@ Panneau de configuration (route `/settings`) qui permet de choisir le dossier de
   5. `assets\demo-results`, en remontant les dossiers parents (développement)
 * Un chemin relatif est résolu depuis le dossier de l'application.
 * **Indicateur d'état :**
-  * 🟢 « Dossier valide · N fichier(s) XML » + chemin résolu ;
+  * 🟢 « Dossier valide · N fichier(s) XML » + chemin résolu, seulement s'il diffère du champ (détection automatique, chemin relatif) ;
   * 🔴 « Dossier introuvable ou illisible » + message d'erreur ;
   * ⚪ « Vérifiez ou choisissez un dossier de résultats. » si aucune vérification n'a eu lieu.
 * Bouton **« Appliquer »**, en une seule action :
@@ -97,40 +100,27 @@ Panneau de configuration (route `/settings`) qui permet de choisir le dossier de
 │  Options                                                                                                      │
 │  Configurez la source des résultats et la surveillance des fichiers LMU.                                      │
 │                                                                                                               │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ EMPLACEMENT DES FICHIERS DU JEU                                                                         │  │
-│  │ Dossier des résultats XML                                                                               │  │
-│  │ Chemin du dossier (UserData/Log/Results)                                                                │  │
-│  │ [ C:\Users\…\Documents\Le Mans Ultimate\UserData\Log\Results                    ] [ Parcourir… ]       │  │
-│  │ 🟢 Dossier valide · 342 fichier(s) XML   C:\Users\…\Results                                             │  │
-│  │ [ Appliquer ]  Enregistre le dossier, puis recharge les résultats et la surveillance.                   │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ PROFIL DE PILOTE                                                                                        │  │
-│  │ Pilote principal                                                                                        │  │
-│  │ Pilote utilisé dans les vues de résultats                                                               │  │
-│  │ [ Driver Tom — 81,7 % (170/208 fichiers)                                                          ▼ ]   │  │
-│  │ Les pilotes sont triés par pourcentage de fichiers importés… Le choix est enregistré automatiquement.   │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ CHANGEMENT DE NOM                                                                                       │  │
-│  │ Fusion de pilotes                                                                                       │  │
-│  │ Ancien nom [ Driver Tristan ▼ ]   Nom conservé [ Driver Lucas ▼ ]   [ Fusionner ]                       │  │
-│  │ ! Ces deux pilotes ont participé ensemble à 2 session(s) : ce sont probablement deux personnes…         │  │
-│  │ Driver Paul → Driver Iris                                                             [ Annuler ]       │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ SURVEILLANCE & DÉMARRAGE                                                                                │  │
-│  │ Démarrage automatique                                                                                   │  │
-│  │ ☑ Lancer la surveillance des fichiers XML automatiquement au démarrage de l'application                 │  │
-│  │ Ce choix est enregistré immédiatement et s'applique au prochain démarrage…                              │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │ DONNÉES CHARGÉES                                                                                        │  │
-│  │ Sessions d'essais                                                                                      │  │
-│  │ ☐ Charger les sessions d'essais (onglet Essais du détail des courses)                                   │  │
-│  │ Les essais sont souvent vides ; les ignorer accélère le chargement…                                     │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────────────────────────┘  │
+│  ┌────────────────────────────────────────────────────┐ ┌────────────────────────────────────────────────────┐│
+│  │ EMPLACEMENT DES FICHIERS DU JEU                    │ │ PROFIL DE PILOTE                                   ││
+│  │ Dossier des résultats XML                          │ │ Pilote principal                                   ││
+│  │ Chemin du dossier (UserData/Log/Results)           │ │ [ Driver Tom — 81,7 % (170/208 fichiers)      ▼ ]  ││
+│  │ [ C:\Users\…\Log\Results        ] [ Parcourir… ]   │ ├────────────────────────────────────────────────────┤│
+│  │ 🟢 Dossier valide · 342 fichier(s) XML              │ │ CHANGEMENT DE NOM                                  ││
+│  │ [ Appliquer ]  Enregistre le dossier, puis…        │ │ Fusion de pilotes                                  ││
+│  ├────────────────────────────────────────────────────┤ │ Ancien nom              Nom conservé               ││
+│  │ SURVEILLANCE & DÉMARRAGE                           │ │ [ Driver Tristan   ▼ ]  [ Driver Lucas     ▼ ]     ││
+│  │ Démarrage automatique                              │ │ [ Fusionner ]                                      ││
+│  │ ☑ Lancer la surveillance au démarrage              │ │ ! Ces deux pilotes ont participé ensemble…         ││
+│  ├────────────────────────────────────────────────────┤ │ Driver Paul → Driver Iris          [ Annuler ]     ││
+│  │ DONNÉES CHARGÉES                                   │ ├────────────────────────────────────────────────────┤│
+│  │ Sessions chargées                                  │ │ AFFICHAGE                                          ││
+│  │ ☐ Charger les sessions d'essais                    │ │ Langue et date                                     ││
+│  │ ☐ Charger les courses hors ligne contre l'IA       │ │ Langue de l'interface   Format de date             ││
+│  ├────────────────────────────────────────────────────┤ │ [ Français         ▼ ]  [ Selon la langue  ▼ ]     ││
+│  │ VERSION & MISES À JOUR                             │ └────────────────────────────────────────────────────┘│
+│  │ Mises à jour                                       │                                                       │
+│  │ 🟢 Version installée : 1.2.0 · À jour               │                                                       │
+│  └────────────────────────────────────────────────────┘                                                       │
 │  Dossier enregistré et chargé : 342 fichier(s) traité(s). La surveillance est active.                         │
 │                                                                                                               │
 │  ESPACE INGÉNIEUR DE PISTE — Tableau de bord                                                                  │

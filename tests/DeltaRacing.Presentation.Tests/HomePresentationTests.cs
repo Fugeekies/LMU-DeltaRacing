@@ -2,6 +2,7 @@ using FluentAssertions;
 using DeltaRacing.Domain.Entities;
 using DeltaRacing.Presentation.Models;
 using DeltaRacing.Presentation.Models.Home;
+using DeltaRacing.Presentation.Models.Rating;
 
 namespace DeltaRacing.Presentation.Tests;
 
@@ -174,6 +175,56 @@ public sealed class HomePresentationTests
         dashboard.FirstRaceAt.Should().BeNull();
     }
 
+    [TestMethod]
+    public void InCategoriesOf_lists_every_category_raced_in_the_same_order()
+    {
+        var races = new HomeStat(5, null, [new("LMP2", 1), new("LMP3", 1), new("LMGT3", 3)]);
+        var average = new HomeStat(4.5, null, [new("LMGT3", 5), new("LMP2", 3)]);
+
+        average.InCategoriesOf(races).Categories.Should().Equal(
+            [new HomeCategoryValue("LMP2", 3), new HomeCategoryValue("LMP3", null), new HomeCategoryValue("LMGT3", 5)],
+            "a category without a value keeps its line, so that the tiles can be compared");
+    }
+
+    [TestMethod]
+    public void CreateForm_leaves_a_race_out_of_the_rating_without_change()
+    {
+        var sessions = new[]
+        {
+            RatedRace("2026-10-01T20:00:00Z"),
+            Race("2026-10-02T20:00:00Z", "GT3", classPosition: 1, classGrid: 1)
+        };
+
+        var form = HomePresentation.CreateForm(
+            HomePresentation.Create(sessions, "Driver").RecentForm,
+            DriverRatingPresentation.Create(sessions, "Driver"));
+
+        form.Select(race => race.Entry.StartedAt).Should().Equal(Date("2026-10-02T20:00:00Z"), Date("2026-10-01T20:00:00Z"));
+        form[0].Rating.Should().BeNull("a driver alone in the class has nobody to be compared with");
+        form[1].Rating!.Delta.Should().BePositive();
+    }
+
+    [TestMethod]
+    public void CreateForm_tells_apart_two_races_started_at_the_same_time()
+    {
+        var sessions = new[] { RatedRace("2026-10-01T20:00:00Z"), RatedRace("2026-10-01T20:00:00Z") };
+
+        var form = HomePresentation.CreateForm(
+            HomePresentation.Create(sessions, "Driver").RecentForm,
+            DriverRatingPresentation.Create(sessions, "Driver"));
+
+        form.Should().OnlyContain(race => race.Rating!.SessionId == race.Entry.SessionId);
+        form.Select(race => race.Rating!.SessionId).Should().OnlyHaveUniqueItems();
+    }
+
+    [TestMethod]
+    public void CreateForm_without_a_rating_keeps_the_races()
+    {
+        var dashboard = HomePresentation.Create([Race("2026-10-01T20:00:00Z", "GT3", 1, 1)], "Driver");
+
+        HomePresentation.CreateForm(dashboard.RecentForm, null).Should().ContainSingle().Which.Rating.Should().BeNull();
+    }
+
     /// <summary>
     /// Cross-checks the main fixture driver against values counted directly in the XML files.
     /// </summary>
@@ -215,6 +266,13 @@ public sealed class HomePresentationTests
             ("Moteur", 1));
         dashboard.DistanceKm.Value.Should().BePositive();
         dashboard.LastRace!.EventId.Should().NotBeNull();
+
+        var rating = DriverRatingPresentation.Create(sessions, "Driver Tom")!;
+        var form = HomePresentation.CreateForm(dashboard.RecentForm, rating);
+        form.Should().HaveCount(10);
+        form.Where(race => race.Rating is not null).Should().OnlyContain(race =>
+            race.Rating!.StartedAt == race.Entry.StartedAt && race.Rating.Result == race.Entry.Label);
+        form[0].Rating!.After.Should().Be(rating.Rating, "the last race gave the current rating");
     }
 
     private static DateTimeOffset Date(string value) =>
@@ -230,6 +288,10 @@ public sealed class HomePresentationTests
         string track = "Spa",
         string car = "Car") =>
         Session("Race", startedAt, Driver(carClass, classPosition, classGrid, status, dnfReason, car), track);
+
+    private static Session RatedRace(string startedAt) =>
+        new(Guid.NewGuid(), Date(startedAt), "Spa", "Spa", "Event Spa", "Race",
+            [Driver("GT3", classPosition: 1), Driver("GT3", classPosition: 2, name: "Rival")]);
 
     private static Session Qualifying(string startedAt, string carClass, int classPosition) =>
         Session("Qualify", startedAt, Driver(carClass, classPosition, status: "None"));

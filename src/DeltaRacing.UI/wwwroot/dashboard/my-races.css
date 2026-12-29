@@ -1,0 +1,218 @@
+/* My races (MyRaces.razor). */
+
+.race-history {
+    overflow: hidden;
+}
+
+.race-history-heading {
+    padding: 1.25rem 1.25rem 0;
+}
+
+.circuit-history {
+    border-top: 1px solid var(--border);
+}
+
+.circuit-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem 0.8rem;
+}
+
+.circuit-heading .eyebrow {
+    margin-bottom: 0.15rem;
+}
+
+.circuit-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.races-table {
+    min-width: 960px;
+}
+
+/* Class position highlight: a frame around the whole row and the position in the same color.
+   Inset shadows draw the frame inside each cell, so that it does not fight with the collapsed
+   table borders and two highlighted rows in a row keep their own frame. */
+.races-table tr[class^="position-"] td {
+    background: color-mix(in srgb, var(--position-color) var(--position-tint, 5%), transparent);
+    box-shadow:
+        inset 0 1px 0 var(--position-color),
+        inset 0 -1px 0 var(--position-color);
+}
+
+.races-table tr[class^="position-"] td:first-child {
+    box-shadow:
+        inset 0 1px 0 var(--position-color),
+        inset 0 -1px 0 var(--position-color),
+        inset 1px 0 0 var(--position-color);
+}
+
+.races-table tr[class^="position-"] td:last-child {
+    box-shadow:
+        inset 0 1px 0 var(--position-color),
+        inset 0 -1px 0 var(--position-color),
+        inset -1px 0 0 var(--position-color);
+}
+
+/* The podium background is tinted twice as much as the top 10, so that its colour is recognized at a glance. */
+.races-table .position-gold {
+    --position-color: var(--gold);
+    --position-tint: 10%;
+}
+
+.races-table .position-silver {
+    --position-color: var(--silver);
+    --position-tint: 10%;
+}
+
+.races-table .position-bronze {
+    --position-color: var(--bronze);
+    --position-tint: 10%;
+}
+
+.races-table .position-top5 {
+    --position-color: var(--top5);
+}
+
+/* Same blue as the top 5, lighter, so that the two groups read as one scale. */
+.races-table .position-top10 {
+    --position-color: color-mix(in srgb, var(--top5) 45%, transparent);
+    --position-text: color-mix(in srgb, var(--top5) 50%, var(--text));
+}
+
+.position-cell {
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.races-table tr[class^="position-"] .position-cell {
+    color: var(--position-text, var(--position-color));
+}
+
+/* Podium trophy, before the position so that the positions stay aligned on the right. */
+.podium-trophy {
+    margin-right: 6px;
+    vertical-align: -2px;
+}
+
+.car-cell {
+    min-width: 150px;
+}
+
+.car-cell strong,
+.car-cell span {
+    display: block;
+}
+
+.car-cell strong {
+    font-size: 0.76rem;
+}
+
+.car-cell span {
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+}
+
+@media (max-width: 700px) {
+    .circuit-heading {
+        align-items: flex-start;
+    }
+}
+
+/* The separator row only passes its color on: its cell draws a line and a light tint. */
+.races-table .category-separator {
+    background: none;
+    color: inherit;
+}
+
+.races-table .category-separator td {
+    padding: 0.4rem 0.75rem;
+    border-top: 2px solid var(--category-color);
+    background: color-mix(in srgb, var(--category-color) 14%, transparent);
+}
+
+/* Stays in view when the wide table scrolls sideways. */
+.category-separator-content {
+    position: sticky;
+    left: 0.75rem;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.category-separator-facts {
+    color: var(--muted);
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+
+.category-separator-facts strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.category-separator-link {
+    color: var(--text);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.category-separator-link:hover,
+.category-separator-link:focus-visible {
+    text-decoration: underline;
+}
+
+.circuit-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.progression-link {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    text-decoration: none;
+}
+
+.progression-link:hover,
+.progression-link:focus-visible {
+    border-color: var(--accent);
+}
+
+.note-marker {
+    margin-left: 0.35rem;
+    cursor: help;
+}
+
+/* Keeps the details button in view on narrower windows. */
+@media (max-width: 1250px) {
+    .races-table th,
+    .races-table td {
+        padding-right: 0.4rem;
+        padding-left: 0.4rem;
+    }
+}
+
+/* The link of each row of my races to its event in race details. */
+.details-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.details-link.button {
+    min-height: 28px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.64rem;
+}

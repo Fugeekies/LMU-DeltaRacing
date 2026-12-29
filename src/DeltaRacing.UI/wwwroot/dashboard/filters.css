@@ -1,0 +1,106 @@
+/* Filters above the lists and tables. */
+
+.race-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.race-filter {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 220px;
+    color: var(--muted);
+    font-size: 0.63rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+}
+
+.race-filter select {
+    min-height: 40px;
+    padding: 0.5rem 2rem 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: normal;
+}
+
+.race-filter select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.ranking-filters,
+.race-details-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+.ranking-filter {
+    display: grid;
+    min-width: 230px;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.63rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+}
+
+.ranking-filter input,
+.ranking-filter select,
+.race-session-filter select {
+    min-height: 40px;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+    letter-spacing: normal;
+}
+
+.ranking-filter input:focus-visible,
+.ranking-filter select:focus-visible,
+.race-session-filter select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.race-session-filter {
+    flex: 1 1 420px;
+    max-width: 850px;
+}
+
+.race-session-filter select {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .race-filters {
+        flex-direction: column;
+    }
+
+    .race-filter {
+        min-width: 0;
+    }
+
+    .ranking-filters,
+    .race-details-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ranking-filter,
+    .race-session-filter {
+        min-width: 0;
+        max-width: none;
+    }
+}

@@ -52,6 +52,21 @@ public static class MyRacesFilters
     }
 
     /// <summary>
+    /// Splits the rows of a circuit by category, in the order of <see cref="OrderRows"/>, with what
+    /// sums each category up.
+    /// </summary>
+    public static IReadOnlyList<MyRacesCategory> GroupByCategory(IEnumerable<MyRaceRecord> records) =>
+        // OrderRows keeps each category together: grouping only splits them.
+        OrderRows(records)
+            .GroupBy(record => record.Category)
+            .Select(category => new MyRacesCategory(
+                category.Key,
+                category.ToArray(),
+                category.Count(record => record.RaceSessionId is not null),
+                category.Min(record => record.RaceTime)))
+            .ToArray();
+
+    /// <summary>
     /// Keeps the records of the selected venue and category; an empty selection keeps them all.
     /// </summary>
     public static IReadOnlyList<MyRaceRecord> Apply(

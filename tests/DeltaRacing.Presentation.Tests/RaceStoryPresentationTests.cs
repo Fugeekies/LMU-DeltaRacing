@@ -138,6 +138,28 @@ public sealed class RaceStoryPresentationTests
         cost.FirstLapContacts.Should().Be(4);
         cost.CostliestCircuit.Should().Be("Spa");
         cost.Takeaways.Should().Contain("80 % de vos contacts arrivent au départ ou au premier tour.");
+        cost.Takeaways.Should().Contain("Un tour avec contact vous coûte 8.0 s en médiane.");
+        cost.Takeaways.Should().Contain("Spa est le circuit qui vous coûte le plus : 8.0 s perdues sur les tours avec contact.");
+    }
+
+    /// <summary>
+    /// Verifies that the circuits costing the most time come first, then the most driven ones.
+    /// </summary>
+    [TestMethod]
+    public void Profile_puts_the_circuits_costing_the_most_time_first()
+    {
+        var sessions = new[]
+        {
+            CreateRace(CreateLaps(), "Monza"),
+            CreateRace(CreateLaps(), "Monza"),
+            CreateRace(CreateLaps(), "Imola"),
+            CreateRace(CreateLaps(), "Spa", Contact(350, Player, Rival))
+        };
+
+        var profile = DrivingProfilePresentation.Create(sessions, Player)!;
+
+        profile.ByCircuit.Select(row => row.Label).Should().Equal("Spa", "Monza", "Imola");
+        profile.ByCircuit.Select(row => row.TimeLost.TotalSeconds).Should().Equal(8, 0, 0);
     }
 
     /// <summary>

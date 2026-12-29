@@ -1,0 +1,250 @@
+/* Options (Settings.razor). */
+
+/* Two columns of panels: the files and their import on the left, the driver and the display on the right. */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+    .options-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.options-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.settings-panel .panel-heading {
+    min-height: 0;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+/* Two short lists on one line. */
+.options-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.75rem 1rem;
+}
+
+.options-pair > div {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+}
+
+.settings-content {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.15rem 1.25rem 1.25rem;
+}
+
+.settings-label {
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.settings-label span {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.directory-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.65rem;
+}
+
+.merge-picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.65rem;
+}
+
+.merge-picker .button {
+    justify-self: start;
+}
+
+.merge-picker .settings-label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.merge-warning {
+    margin: 0 0 1.25rem;
+}
+
+.merge-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.merge-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.78rem;
+}
+
+.merge-list li > span:first-child {
+    flex: 1 1 auto;
+}
+
+.merge-list-warning {
+    color: var(--yellow);
+    font-size: 0.72rem;
+}
+
+.settings-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    outline: none;
+    background: rgb(10 12 16 / 72%);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.78rem;
+}
+
+.settings-input:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgb(225 29 72 / 18%);
+}
+
+.directory-status {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.directory-status.status-valid {
+    color: var(--green);
+}
+
+.directory-status.status-invalid {
+    color: var(--red);
+}
+
+.directory-status code {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 0.68rem;
+}
+
+.settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+p.settings-help {
+    margin-bottom: 0;
+}
+
+.settings-help {
+    color: var(--muted);
+    font-size: 0.7rem;
+}
+
+.watcher-preference {
+    gap: 0.45rem;
+}
+
+.settings-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.78rem;
+}
+
+.settings-checkbox input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin: 0.12rem 0 0;
+    accent-color: var(--accent);
+}
+
+.settings-checkbox input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.settings-feedback {
+    min-height: 1.2rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+
+.settings-save-row {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.dashboard-below-settings {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--border);
+}
+
+.dashboard-below-settings > .page-heading {
+    margin-top: 2rem;
+}
+
+@media (max-width: 560px) {
+    .options-pair,
+    .merge-picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .directory-picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .directory-picker .button {
+        justify-self: start;
+    }
+
+    .settings-content {
+        padding-right: 0.9rem;
+        padding-left: 0.9rem;
+    }
+
+    .settings-save-row {
+        align-items: flex-end;
+    }
+}

@@ -24,12 +24,25 @@ L'arrière-plan de l'application utilise un dégradé subtil passant d'un bleu n
 * **Polices embarquées :** Inter et Oswald (variables, latin et latin étendu, licence SIL OFL) sont servies par l'application depuis `wwwroot/fonts`, car Windows ne les fournit pas et un CDN de polices serait une requête sortante.
 
 ### 2 bis. Finitions (`wwwroot/theme.css`)
-Couche chargée après `dashboard.css`, sans changer la palette ni les couleurs WEC :
+Couche chargée après les fichiers de `wwwroot/dashboard/`, sans changer la palette ni les couleurs WEC :
 * Panneaux et tuiles : coins de 10 px, léger reflet en haut et ombre portée ; les tuiles de l'Accueil et les cartes de résumé se soulèvent de 1 px au survol.
 * Barre du haut : verre flou, filet rouge qui s'estompe vers les bords. Onglet survolé : fond gris arrondi ; onglet actif : texte blanc et soulignement rouge lumineux, sans fond.
 * Largeur de la barre : les cinq entrées rétrécissent sous 1 100 px (le nom « LMU DELTARACING » disparaît aussi, le logo reste) ; sous 900 px, elles passent sur une deuxième ligne, centrées.
 * Tableaux : la ligne survolée s'éclaire sans effacer les couleurs de classement ; les poignées de redimensionnement des colonnes sont un trait fin, la poignée complète apparaît au survol de l'en-tête.
 * Bouton principal en dégradé rouge avec lueur ; boutons segmentés en pilule ; barres de défilement fines. Animations coupées avec `prefers-reduced-motion`.
+
+### Rangement des styles (`wwwroot/dashboard/`)
+Un fichier par page, et les règles communes à part (décision du 29/12/2026) :
+
+| Fichiers | Contenu |
+|---|---|
+| `base.css` | Couleurs, éléments sans classe, règles valables partout. |
+| `layout.css` | Barre du haut, navigation, titre de page, pied de page. |
+| `components.css`, `tables.css`, `filters.css` | Blocs utilisés par plusieurs pages : panneaux, boutons, badges, tableaux, filtres. |
+| `home.css`, `my-races.css`, `race-details.css`… | Règles d'une seule page ou d'un seul panneau. |
+
+* Une règle va dans le fichier de sa page ; dès qu'une deuxième page s'en sert, elle passe dans un fichier commun. Ses adaptations aux petits écrans restent dans le même fichier.
+* `App.razor` charge les fichiers communs d'abord, puis ceux des pages. Un nouveau fichier s'y ajoute à la main ; `StylesheetsTests` signale un oubli.
 
 ### 2 ter. Navigation en sous-menus
 Cinq entrées au lieu de huit onglets (décision du 06/11/2026) :

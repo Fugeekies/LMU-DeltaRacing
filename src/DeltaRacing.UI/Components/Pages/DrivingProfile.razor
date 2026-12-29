@@ -34,7 +34,7 @@ else
                 <p class="eyebrow">@T["DrivingProfile.CostEyebrow"]</p>
                 <strong class="driving-cost-value">@DisplayFormat.Minutes(cost.TimeLost)</strong>
                 <span class="summary-detail">
-                    @T["DrivingProfile.LostOnContactLaps"]@(cost.TimeLostPerRace is { } perRace ? T["DrivingProfile.PerRace", FormatSeconds(perRace)].Value : string.Empty)
+                    @T["DrivingProfile.LostOnContactLaps"]@(cost.TimeLostPerRace is { } perRace ? T["DrivingProfile.PerRace", DisplayFormat.TimeLost(perRace)].Value : string.Empty)
                 </span>
                 <span class="summary-detail">@T["DrivingProfile.CostNote"]</span>
             </div>
@@ -53,7 +53,7 @@ else
             @if (cost.CostliestRace is { } worst)
             {
                 <p class="driving-worst">
-                    @T["DrivingProfile.CostliestRace"]
+                    @($"{T["DrivingProfile.CostliestRace"]} ")
                     @if (worst.EventId is { } worstEvent)
                     {
                         <a href="@($"/race-details?event={Uri.EscapeDataString(worstEvent)}")">@worst.TrackVenue, @DisplayFormat.DateTime(worst.StartedAt)</a>
@@ -62,7 +62,7 @@ else
                     {
                         <span>@worst.TrackVenue, @DisplayFormat.DateTime(worst.StartedAt)</span>
                     }
-                    (@T["DrivingProfile.Lost", FormatSeconds(worst.TimeLost)])
+                    (@T["DrivingProfile.Lost", DisplayFormat.TimeLost(worst.TimeLost)])
                 </p>
             }
         </section>
@@ -142,7 +142,7 @@ else
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var race in profile.RecentRaces)
+                        @foreach (var (race, lost) in profile.RecentRaces.Zip(MeasureBar.CreateGroup([.. profile.RecentRaces.Select(race => (double?)race.TimeLost.TotalSeconds)])))
                         {
                             <tr>
                                 <td class="date-cell">
@@ -157,11 +157,11 @@ else
                                 </td>
                                 <td>@race.TrackVenue</td>
                                 <td><span class="category-badge @CategoryStyle.CssClass(race.Category)">@race.Category</span></td>
-                                <td class="numeric-cell">@race.Conduct.VehicleContacts</td>
-                                <td class="numeric-cell">@race.Conduct.ObstacleContacts</td>
-                                <td class="numeric-cell">@race.Conduct.Warnings</td>
-                                <td class="numeric-cell">@race.Conduct.Penalties</td>
-                                <td class="numeric-cell">@(race.TimeLost > TimeSpan.Zero ? FormatSeconds(race.TimeLost) : "—")</td>
+                                @RenderCount(race.Conduct.VehicleContacts)
+                                @RenderCount(race.Conduct.ObstacleContacts)
+                                @RenderCount(race.Conduct.Warnings)
+                                @RenderCount(race.Conduct.Penalties)
+                                @RenderMeasure(FormatTimeLost(race.TimeLost), lost)
                             </tr>
                         }
                     </tbody>
@@ -187,45 +187,80 @@ else
         profile = DrivingProfilePresentation.Create(State.Sessions, State.UserName);
     }
 
-    private static string FormatSeconds(TimeSpan time) =>
-        $"{time.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} s";
+    private static string FormatTimeLost(TimeSpan time) =>
+        time > TimeSpan.Zero ? DisplayFormat.TimeLost(time) : DisplayFormat.Missing;
 
-    private static string FormatRate(double? rate) =>
-        rate?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+    private static RenderFragment RenderTile(string label, double? rate, double? others, int total) => RenderTile(label, DrivingComparison.Create(rate, others), total);
 
-    /// <summary>
-    /// Fewer incidents than the others is good news: lower is green, higher is red.
-    /// </summary>
-    private static string GetComparisonClass(double? rate, double? others) =>
-        rate is { } value && others is { } reference
-            ? value <= reference ? "delta-best" : "delta-loss"
-            : "delta-unavailable";
-
-    private static RenderFragment RenderTile(string label, double? rate, double? others, int total) =>
+    private static RenderFragment RenderTile(string label, DrivingComparison tile, int total) =>
         @<article class="summary-card">
             <span class="summary-label">@label</span>
-            <strong class="summary-value @GetComparisonClass(rate, others)">@FormatRate(rate)</strong>
-            <span class="summary-detail">@Texts.Format("DrivingProfile.Others", FormatRate(others), total)</span>
+            <strong class="summary-value @tile.CssClass">@tile.Rate</strong>
+            @if (tile.Reference is not null)
+            {
+                <span class="summary-detail">
+                    @if (tile.Difference is not null)
+                    {
+                        <strong class="driving-difference @tile.CssClass">@tile.Difference</strong>@(" ")
+                    }
+                    @tile.Reference
+                </span>
+            }
+            <span class="summary-detail">@Texts.Format("DrivingProfile.Total", total)</span>
+            <div class="driving-versus">
+                <span>@Texts.Get("DrivingProfile.You")</span>
+                <span class="driving-bar" aria-hidden="true"><span class="@tile.CssClass" style="width: @tile.Width"></span></span>
+                <strong>@tile.Rate</strong>
+                <span>@Texts.Get("DrivingProfile.Others")</span>
+                <span class="driving-bar" aria-hidden="true"><span style="width: @tile.OthersWidth"></span></span>
+                <strong>@tile.OthersRate</strong>
+            </div>
         </article>;
 
-    private static RenderFragment RenderRows(string title, IEnumerable<DrivingRow> rows) =>
-        @<text>
+    private static RenderFragment RenderRows(string title, IEnumerable<DrivingRow> source)
+    {
+        var rows = source.Where(row => row.Sessions > 0).ToArray();
+        var contacts = MeasureBar.CreateGroup([.. rows.Select(row => row.HasEnoughLaps ? row.Rates.ContactsPer100Laps : null)]);
+        var lost = MeasureBar.CreateGroup([.. rows.Select(row => (double?)row.TimeLost.TotalSeconds)]);
+        return @<text>
             <tr class="driving-group"><th scope="rowgroup" colspan="9">@title</th></tr>
-            @foreach (var row in rows.Where(row => row.Sessions > 0))
+            @foreach (var (index, row) in rows.Index())
             {
                 <tr>
                     <td>@row.Label</td>
                     <td class="numeric-cell">@row.Sessions</td>
                     <td class="numeric-cell">@row.Rates.Laps</td>
-                    <td class="numeric-cell">@FormatRate(row.HasEnoughLaps ? row.Rates.ContactsPer100Laps : null)</td>
-                    <td class="numeric-cell">@FormatRate(row.HasEnoughLaps ? row.Rates.ObstaclesPer100Laps : null)</td>
-                    <td class="numeric-cell">@FormatRate(row.HasEnoughLaps ? row.Rates.WarningsPer100Laps : null)</td>
-                    <td class="numeric-cell">@row.Rates.Conduct.Penalties</td>
-                    <td class="numeric-cell">@(row.TimeLost > TimeSpan.Zero ? FormatSeconds(row.TimeLost) : "—")</td>
-                    <td class="numeric-cell">@(row.RiskSector is { } sector ? Texts.Format("DrivingProfile.Sector", sector) : "—")</td>
+                    @RenderMeasure(FormatRate(row, row.Rates.ContactsPer100Laps), contacts[index])
+                    @RenderValue(FormatRate(row, row.Rates.ObstaclesPer100Laps))
+                    @RenderValue(FormatRate(row, row.Rates.WarningsPer100Laps))
+                    @RenderCount(row.Rates.Conduct.Penalties)
+                    @RenderMeasure(FormatTimeLost(row.TimeLost), lost[index])
+                    @RenderValue(row.RiskSector is { } sector ? Texts.Format("DrivingProfile.Sector", sector) : DisplayFormat.Missing)
                 </tr>
             }
         </text>;
+    }
+
+    private static string FormatRate(DrivingRow row, double? rate) =>
+        DisplayFormat.Average(row.HasEnoughLaps ? rate : null);
+
+    private static RenderFragment RenderCount(int count) => RenderValue(count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    private static RenderFragment RenderValue(string text) =>
+        @<td class="numeric-cell @GetEmptyClass(text)">@text</td>;
+
+    private static RenderFragment RenderMeasure(string text, MeasureBar bar) =>
+        @<td class="numeric-cell @GetEmptyClass(text)">
+            <span class="driving-measure @(bar.IsWorst ? "is-worst" : null)">
+                <span class="driving-bar" aria-hidden="true"><span style="width: @bar.Width"></span></span>
+                <span>@text</span>
+            </span>
+        </td>;
+
+    /// <summary>
+    /// Fades the zeros and the dashes, so that the figures that matter stand out.
+    /// </summary>
+    private static string? GetEmptyClass(string text) => text is "0" or "0.0" or DisplayFormat.Missing ? "is-empty" : null;
 
     private static RenderFragment RenderCounts(string title, IReadOnlyList<DrivingCount> counts, string empty) =>
         @<article class="panel driving-list">

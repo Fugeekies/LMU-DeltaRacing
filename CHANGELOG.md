@@ -10,6 +10,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Added
+- Accueil : la tuile **Forme récente** montre la cote gagnée ou perdue à chacune des 10 dernières courses, et pour la dernière son effet sur la cote, la place attendue et la force du plateau.
 - Hooks Git communs (`.githooks/`, copiés depuis CI-Tools) : secrets, conflits de fusion, gros fichiers et norme Conventional Commits des messages. La CI vérifie aussi le titre des PR.
 - Graphe du code (modules, dossiers, dépendances entre fichiers) publié automatiquement sur la branche `code-graph` à chaque changement de `main`, et signalé aux agents IA dans `AGENTS.md`.
 - Skills et agents communs (`shared-*`) pour Claude Code et GitHub Copilot, copiés depuis AI-Tools dans `.claude` : préparer une PR, mettre à jour les dépendances, préparer une version, relire le code, vérifier la documentation.
@@ -55,6 +56,11 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- Profil de conduite : chaque tuile donne l'écart avec les autres pilotes en pourcentage, avec deux barres pour comparer. « Où progresser » commence par ce qui coûte le plus de temps, avec des barres pour les contacts et le temps perdu, et les zéros sont grisés. Les durées d'une minute et plus s'écrivent « 1 min 16 s ».
+- Options : panneaux sur deux colonnes, une seule sur petit écran, pour tout voir avec moins de défilement. Le chemin du dossier n'est plus répété sous le champ quand il est identique.
+- Mes courses : neuf colonnes au lieu de douze. L'écart avec la session précédente s'affiche sous chaque meilleur tour, et la ligne de chaque catégorie donne le nombre de courses et le meilleur tour en course. Le bouton **Détail →** reste visible dès 1100 px de large.
+- Styles de l'interface rangés par page dans `wwwroot/dashboard/`, sans changement à l'écran.
+- Accueil : chaque tuile du **Palmarès** liste toutes les catégories roulées, dans le même ordre ; celles sans résultat sont grisées.
 - Dépôt rangé selon la structure commune à tous les projets : projets renommés `DeltaRacing.*`, un projet de tests par couche et des tests d'architecture, versions des paquets dans `Directory.Packages.props`, installeur dans `packaging/windows/`, documentation dans `docs/domain/`, `docs/design/` et `docs/adr/`. L'application, son exécutable, l'installeur et les réglages gardent leur nom et leur emplacement.
 - `dotnet test` sur la solution lance tous les tests sans les benchmarks. La CI vérifie aussi les liens de tous les documents et suit la version 2 de [CI-Tools](https://github.com/Fugeekies/CI-Tools).
 - Dependabot propose une fois par mois les mises à jour des actions GitHub et des paquets NuGet, une semaine après leur sortie. Les mises à jour mineures et les correctifs NuGet sont fusionnés automatiquement quand les contrôles obligatoires sont verts ; le reste se fusionne à la main.
@@ -89,6 +95,8 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Dashboard : le logo Delta Racing remplace la case « LMU » du bandeau de navigation, suivi du nom « LMU DELTARACING » (logo seul sous 1480 px de large).
 
 ### Fixed
+- Profil de conduite : l'espace manquait après « Course la plus coûteuse : ».
+- Progression : le mot « tracée » du panneau de détail suit la langue de l'interface.
 - Page de présentation : l’icône de l’onglet est le logo DeltaRacing (`favicon.ico` de l’application) au lieu de l’icône par défaut du modèle Blazor ; ce `favicon.png`, que l’application n’utilisait plus, est supprimé.
 - Licence : `LICENSE` contient de nouveau le texte officiel complet de la GPL-3.0 (il était tronqué et précédé d’une ligne de copyright, et GitHub l’affichait « Other ») ; le copyright est en bas du README.
 - Analyse tour par tour : après un changement de course, la liste **Pilote** pouvait afficher un autre pilote que celui analysé ; elle montre de nouveau le pilote conservé (ou vous, s’il n’a pas couru cette course).

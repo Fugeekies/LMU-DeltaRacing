@@ -76,12 +76,12 @@ Sur téléphone, les trois zones de texte passent l'une sous l'autre.
 
 #### B. Mes courses
 ```text
-│  CATÉGORIE  DATE / HEURE         VOITURE       CLASS.  GRILLE MT COURSE  DELTA COURSE  TOURS  TEMPS TOTAL MT QUALIF  ...      │
+│  DATE / HEURE         VOITURE       CLASS.  GRILLE  MT COURSE, ÉCART (n-1)  TOURS  TEMPS TOTAL  MT QUALIF  ...              │
 │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  │
-│  LMGT3      02/10/2026 21:00 📝  Porsche 911   4e      6      2:44.849   🟢 -0.310s    8      22:37.645   2:43.902   ...      │
-│                              └─ survol : Course : 🌧️ Pluie · ★★★★☆ · Réglages : Aileron 6, pressions −0,2, ABS 3.            │
-│                                          Qualification : ☀️ Sec · ★★★☆☆                                                      │
-│  LMGT3      25/09/2026 20:40     Porsche 911   7e      9      2:45.159   🔴 +0.120s    8      22:51.003   2:44.300   ...      │
+│  02/10/2026 21:00 📝  Porsche 911   4e      6       2:44.849 / -0.310s      8      22:37.645    2:43.902   ...               │
+│                   └─ survol : Course : 🌧️ Pluie · ★★★★☆ · Réglages : Aileron 6, pressions −0,2, ABS 3.                      │
+│                               Qualification : ☀️ Sec · ★★★☆☆                                                                │
+│  25/09/2026 20:40     Porsche 911   7e      9       2:45.159 / +0.120s      8      22:51.003    2:44.300   ...              │
 ```
 
 #### C. Analyse tour par tour : Comparer les sessions

@@ -130,6 +130,18 @@
   <data name="Home.RecentFormLabel" xml:space="preserve">
     <value>Ultime gare, dalla più recente alla più vecchia</value>
   </data>
+  <data name="Home.RecentFormNote" xml:space="preserve">
+    <value>Rating guadagnato o perso in ogni gara, la più recente a sinistra</value>
+  </data>
+  <data name="Home.LastRaceRating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Home.LastRaceExpectedPlace" xml:space="preserve">
+    <value>Posizione attesa</value>
+  </data>
+  <data name="Home.LastRaceFieldStrength" xml:space="preserve">
+    <value>Forza dello schieramento</value>
+  </data>
   <data name="Home.LastRace" xml:space="preserve">
     <value>ULTIMA GARA</value>
   </data>
@@ -289,8 +301,11 @@
   <data name="MyRaces.RaceBestLap" xml:space="preserve">
     <value>GIRO MIGLIORE IN GARA</value>
   </data>
-  <data name="MyRaces.RaceDelta" xml:space="preserve">
-    <value>DELTA GARA (n-1)</value>
+  <data name="MyRaces.Gap" xml:space="preserve">
+    <value>DISTACCO (n-1)</value>
+  </data>
+  <data name="MyRaces.BestRaceLap" xml:space="preserve">
+    <value>giro migliore in gara</value>
   </data>
   <data name="MyRaces.Laps" xml:space="preserve">
     <value>GIRI</value>
@@ -300,9 +315,6 @@
   </data>
   <data name="MyRaces.QualifyingBestLap" xml:space="preserve">
     <value>GIRO MIGLIORE IN QUALIFICA</value>
-  </data>
-  <data name="MyRaces.QualifyingDelta" xml:space="preserve">
-    <value>DELTA QUALIFICA (n-1)</value>
   </data>
   <data name="MyRaces.TrackHistory" xml:space="preserve">
     <value>Cronologia di {0}</value>
@@ -492,6 +504,9 @@
   </data>
   <data name="Progression.PeriodLabel" xml:space="preserve">
     <value>Periodo</value>
+  </data>
+  <data name="Progression.Plotted" xml:space="preserve">
+    <value>nel grafico</value>
   </data>
   <data name="Progression.PlottedValue" xml:space="preserve">
     <value>VALORE TRACCIATO</value>
@@ -686,19 +701,19 @@
     <value>DATA</value>
   </data>
   <data name="DrivingProfile.MostHitDrivers" xml:space="preserve">
-    <value>Piloti che tocchi di più</value>
+    <value>PILOTI CHE TOCCHI DI PIÙ</value>
   </data>
   <data name="DrivingProfile.NoVehicleContact" xml:space="preserve">
     <value>Nessun contatto con un’auto.</value>
   </data>
   <data name="DrivingProfile.ObstaclesTitle" xml:space="preserve">
-    <value>Ostacoli</value>
+    <value>OSTACOLI</value>
   </data>
   <data name="DrivingProfile.NoObstacleContact" xml:space="preserve">
     <value>Nessun contatto con un ostacolo.</value>
   </data>
   <data name="DrivingProfile.PenaltyReasons" xml:space="preserve">
-    <value>Motivi delle penalità</value>
+    <value>MOTIVI DELLE PENALITÀ</value>
   </data>
   <data name="DrivingProfile.NoPenalty" xml:space="preserve">
     <value>Nessuna penalità.</value>
@@ -725,7 +740,28 @@
     <value>Le tue ultime {0} gare</value>
   </data>
   <data name="DrivingProfile.Others" xml:space="preserve">
-    <value>Altri piloti: {0} · {1} in totale</value>
+    <value>Altri</value>
+  </data>
+  <data name="DrivingProfile.PercentFewer" xml:space="preserve">
+    <value>{0} % in meno</value>
+  </data>
+  <data name="DrivingProfile.PercentMore" xml:space="preserve">
+    <value>{0} % in più</value>
+  </data>
+  <data name="DrivingProfile.More" xml:space="preserve">
+    <value>Di più</value>
+  </data>
+  <data name="DrivingProfile.ThanOthers" xml:space="preserve">
+    <value>degli altri</value>
+  </data>
+  <data name="DrivingProfile.SameAsOthers" xml:space="preserve">
+    <value>Quanto gli altri</value>
+  </data>
+  <data name="DrivingProfile.Total" xml:space="preserve">
+    <value>{0} in totale</value>
+  </data>
+  <data name="DrivingProfile.You" xml:space="preserve">
+    <value>Tu</value>
   </data>
   <data name="DrivingProfile.Sector" xml:space="preserve">
     <value>Settore {0}</value>
@@ -1541,10 +1577,10 @@
     <value>Il {0} % dei tuoi contatti avviene alla partenza o al primo giro.</value>
   </data>
   <data name="DrivingProfile.TakeawayMedianLoss" xml:space="preserve">
-    <value>Un giro con contatto ti costa {0} s di mediana.</value>
+    <value>Un giro con contatto ti costa {0} di mediana.</value>
   </data>
   <data name="DrivingProfile.TakeawayCircuit" xml:space="preserve">
-    <value>{0} è il circuito che ti costa di più: {1} s persi nei giri con contatto.</value>
+    <value>{0} è il circuito che ti costa di più: {1} persi nei giri con contatto.</value>
   </data>
   <data name="DrivingProfile.TakeawayDamage.One" xml:space="preserve">
     <value>{0} contatto ha danneggiato la tua auto.</value>

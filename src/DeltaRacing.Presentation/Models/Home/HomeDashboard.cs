@@ -1,4 +1,5 @@
 using DeltaRacing.Presentation.Localization;
+using DeltaRacing.Presentation.Models.Rating;
 
 namespace DeltaRacing.Presentation.Models.Home;
 
@@ -71,7 +72,27 @@ public sealed record HomeDashboard(
 /// <param name="Value">The total value, or <see langword="null"/> when it cannot be calculated.</param>
 /// <param name="Rate">The share of the value in its reference count (races or qualifying sessions), when relevant.</param>
 /// <param name="Categories">The value of each category, in display order.</param>
-public sealed record HomeStat(double? Value, double? Rate, IReadOnlyList<HomeCategoryValue> Categories);
+public sealed record HomeStat(double? Value, double? Rate, IReadOnlyList<HomeCategoryValue> Categories)
+{
+    /// <summary>
+    /// Returns this statistic with one line per category of another one, in its order, so that tiles
+    /// shown side by side can be compared line by line. A category missing here has no value.
+    /// </summary>
+    /// <param name="reference">The statistic whose categories are listed.</param>
+    public HomeStat InCategoriesOf(HomeStat reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+
+        return this with
+        {
+            Categories = reference.Categories
+                .Select(line => new HomeCategoryValue(
+                    line.Category,
+                    Categories.FirstOrDefault(own => string.Equals(own.Category, line.Category, StringComparison.Ordinal))?.Value))
+                .ToArray()
+        };
+    }
+}
 
 /// <summary>
 /// The value of a dashboard statistic for one category.
@@ -146,6 +167,11 @@ public sealed record HomeFormEntry(
     TimeSpan? BestLap)
 {
     /// <summary>
+    /// Gets the identifier of the race session.
+    /// </summary>
+    public Guid SessionId { get; init; }
+
+    /// <summary>
     /// Gets the short label of the result: "P3", "DNF", "DQ" or "NC".
     /// </summary>
     public string Label => RaceResults.GetLabel(Kind, ClassPosition);
@@ -161,3 +187,10 @@ public sealed record HomeFormEntry(
         _ => Texts.Get("Home.StatusFinished")
     };
 }
+
+/// <summary>
+/// One race of the recent form with its effect on the driver rating.
+/// </summary>
+/// <param name="Entry">The race.</param>
+/// <param name="Rating">Its rating change, or <see langword="null"/> when the race is not rated.</param>
+public sealed record HomeFormRace(HomeFormEntry Entry, RatingRaceEntry? Rating);

@@ -51,19 +51,36 @@ else
         </article>
 
         <article class="home-tile home-form" aria-labelledby="home-form">
-            <p id="home-form" class="summary-label">@T["Home.RecentForm"]</p>
+            <div class="home-form-head">
+                <p id="home-form" class="summary-label">@T["Home.RecentForm"]</p>
+                @if (form.HasRating)
+                {
+                    <p class="home-rate">@T["Home.RecentFormNote"]</p>
+                }
+            </div>
             @if (dashboard.RecentForm.Count == 0)
             {
                 <p class="home-value">—</p>
             }
             else
             {
-                <ol class="form-pills" aria-label="@T["Home.RecentFormLabel"]">
-                    @foreach (var entry in dashboard.RecentForm)
+                <ol class="home-form-races" style="--baseline: @form.Baseline" aria-label="@T["Home.RecentFormLabel"]">
+                    @foreach (var column in form.Columns)
                     {
-                        <li class="form-pill form-@entry.Kind.ToString().ToLowerInvariant()"
+                        var entry = column.Race;
+                        <li class="home-form-race"
                             title="@($"{DisplayFormat.DateTime(entry.StartedAt)} · {entry.TrackVenue} · {entry.Category} · {entry.Car}")">
-                            @entry.Label
+                            <span class="form-pill form-@entry.Kind.ToString().ToLowerInvariant()">@entry.Label</span>
+                            @if (form.HasRating)
+                            {
+                                <span class="home-form-track" aria-hidden="true">
+                                    @if (column.BarClass is not null)
+                                    {
+                                        <span class="home-form-bar @column.BarClass" style="--size: @column.Height"></span>
+                                    }
+                                </span>
+                                <span class="home-form-change @column.ChangeClass">@column.Change</span>
+                            }
                         </li>
                     }
                 </ol>
@@ -71,19 +88,29 @@ else
             @if (dashboard.LastRace is { } lastRace)
             {
                 <div class="last-race">
-                    <p class="summary-label">@T["Home.LastRace"]</p>
-                    <p>
-                        <strong>@DisplayFormat.DateTime(lastRace.StartedAt)</strong> · @lastRace.TrackVenue · @lastRace.Car
-                    </p>
-                    <p class="last-race-result">
-                        @(lastRace.ClassPosition is { } position ? T["Home.ClassPosition", position].Value : T["Home.UnknownPosition"])
-                        · @lastRace.StatusLabel
-                        · @DisplayFormat.Lap(lastRace.BestLap)
-                        @if (lastRace.EventId is { } eventId)
-                        {
-                            <a class="last-race-link" href="@($"/race-details?event={Uri.EscapeDataString(eventId)}")">@T["Home.SeeEvent"]</a>
-                        }
-                    </p>
+                    <div>
+                        <p class="summary-label">@T["Home.LastRace"]</p>
+                        <p>
+                            <strong>@DisplayFormat.DateTime(lastRace.StartedAt)</strong> · @lastRace.TrackVenue · @lastRace.Car
+                        </p>
+                        <p class="last-race-result">
+                            @(lastRace.ClassPosition is { } position ? T["Home.ClassPosition", position].Value : T["Home.UnknownPosition"])
+                            · @lastRace.StatusLabel
+                            · @DisplayFormat.Lap(lastRace.BestLap)
+                            @if (lastRace.EventId is { } eventId)
+                            {
+                                <a class="last-race-link" href="@($"/race-details?event={Uri.EscapeDataString(eventId)}")">@T["Home.SeeEvent"]</a>
+                            }
+                        </p>
+                    </div>
+                    @if (lastRaceRating is not null)
+                    {
+                        <dl class="last-race-facts">
+                            <div><dt>@T["Home.LastRaceRating"]</dt><dd class="@form.Columns[0].ChangeClass">@form.Columns[0].Change</dd></div>
+                            <div><dt>@T["Home.LastRaceExpectedPlace"]</dt><dd>@DisplayFormat.Average(lastRaceRating.ExpectedRank)</dd></div>
+                            <div><dt>@T["Home.LastRaceFieldStrength"]</dt><dd>@DisplayFormat.Rating(lastRaceRating.FieldStrength)</dd></div>
+                        </dl>
+                    }
                 </div>
             }
         </article>
@@ -92,12 +119,12 @@ else
     <section class="home-section" aria-labelledby="home-results">
         <h2 id="home-results" class="eyebrow">@T["Home.Record"]</h2>
         <div class="home-tiles">
-            @RenderStat(T["Home.Races"], dashboard.Races, DisplayFormat.Count)
-            @RenderStat(T["Home.Wins"], dashboard.Wins, DisplayFormat.Count)
-            @RenderStat(T["Home.Podiums"], dashboard.Podiums, DisplayFormat.Count)
-            @RenderStat(T["Home.Top5"], dashboard.Top5, DisplayFormat.Count)
-            @RenderStat(T["Home.Top10"], dashboard.Top10, DisplayFormat.Count)
-            @RenderStat(T["Home.AveragePosition"], dashboard.AveragePosition, DisplayFormat.Average, stacked: false)
+            @RenderRecord(T["Home.Races"], dashboard.Races, DisplayFormat.Count)
+            @RenderRecord(T["Home.Wins"], dashboard.Wins, DisplayFormat.Count)
+            @RenderRecord(T["Home.Podiums"], dashboard.Podiums, DisplayFormat.Count)
+            @RenderRecord(T["Home.Top5"], dashboard.Top5, DisplayFormat.Count)
+            @RenderRecord(T["Home.Top10"], dashboard.Top10, DisplayFormat.Count)
+            @RenderRecord(T["Home.AveragePosition"], dashboard.AveragePosition, DisplayFormat.Average, stacked: false)
         </div>
     </section>
 
@@ -169,17 +196,29 @@ else
 
     private HomeDashboard dashboard = HomePresentation.Create([], null);
     private DriverRatingView? rating;
+    private HomeFormLayout form = HomeFormLayout.Create([]);
+    private RatingRaceEntry? lastRaceRating;
 
     protected override void OnStateChanged()
     {
         dashboard = HomePresentation.Create(State.Sessions, State.UserName);
         rating = DriverRatingPresentation.Create(State.Sessions, State.UserName);
+        var races = HomePresentation.CreateForm(dashboard.RecentForm, rating);
+        form = HomeFormLayout.Create(races);
+        lastRaceRating = races.Count > 0 ? races[0].Rating : null;
     }
 
     private static bool ShowsBreakdown(HomeStat stat) =>
         stat.Value is > 0 or < 0 && stat.Categories.Count > 0;
 
-    private static RenderFragment RenderStat(string label, HomeStat stat, Func<double?, string> format, bool stacked = true) =>
+    /// <summary>
+    /// Renders a tile of the record: every tile lists the same categories, those of the races, so that
+    /// their lines are level and can be compared from one tile to the next.
+    /// </summary>
+    private RenderFragment RenderRecord(string label, HomeStat stat, Func<double?, string> format, bool stacked = true) =>
+        RenderStat(label, stat.InCategoriesOf(dashboard.Races), format, stacked, everyCategory: true);
+
+    private static RenderFragment RenderStat(string label, HomeStat stat, Func<double?, string> format, bool stacked = true, bool everyCategory = false) =>
         @<article class="home-tile">
             <h3 class="summary-label">@label</h3>
             <p class="home-value">
@@ -189,23 +228,24 @@ else
                     <span class="home-rate">@DisplayFormat.Percent(rate)</span>
                 }
             </p>
-            @RenderBreakdown(stat, format, stacked)
+            @RenderBreakdown(stat, format, stacked, everyCategory)
         </article>;
 
     /// <summary>
     /// Renders the breakdown by category: a stacked bar and its legend for a total, the legend alone
     /// for an average, whose parts do not add up to the total and so have no share to show on hover.
+    /// The categories without a result are left out, or dimmed when every category is listed.
     /// </summary>
-    private static RenderFragment RenderBreakdown(HomeStat stat, Func<double?, string> format, bool stacked) =>
+    private static RenderFragment RenderBreakdown(HomeStat stat, Func<double?, string> format, bool stacked, bool everyCategory = false) =>
         @<text>
-            @if (ShowsBreakdown(stat))
+            @if (everyCategory ? stat.Categories.Count > 0 : ShowsBreakdown(stat))
             {
-                var parts = stacked
-                    ? stat.Categories.Where(part => part.Value > 0).ToArray()
-                    : stat.Categories.Where(part => part.Value.HasValue).ToArray();
+                var parts = stat.Categories
+                    .Where(part => everyCategory || (stacked ? part.Value > 0 : part.Value.HasValue))
+                    .ToArray();
                 IReadOnlyList<HomeBarSegment> segments = stacked
                     ? HomeBarLayout.Create(parts.Select(part =>
-                        new HomeBarPart(part.Category, part.Value!.Value / stat.Value!.Value, format(part.Value))))
+                        new HomeBarPart(part.Category, Share(part, stat), format(part.Value))))
                     : [];
                 <ul class="home-breakdown">
                     @foreach (var (part, index) in parts.Select((part, index) => (part, index)))
@@ -213,16 +253,19 @@ else
                         var colorClass = CategoryStyle.CssClass(part.Category);
                         @if (stacked)
                         {
-                            @RenderBreakdownRow(colorClass, part.Category, format(part.Value), segments[index], part.Value!.Value / stat.Value!.Value)
+                            @RenderBreakdownRow(colorClass, part.Category, format(part.Value), segments[index], Share(part, stat), part.Value is null or 0)
                         }
                         else
                         {
-                            @RenderBreakdownRow(colorClass, part.Category, format(part.Value), null, null)
+                            @RenderBreakdownRow(colorClass, part.Category, format(part.Value), null, null, part.Value is null)
                         }
                     }
                 </ul>
             }
         </text>;
+
+    private static double Share(HomeCategoryValue part, HomeStat stat) =>
+        stat.Value is > 0 and var total ? (part.Value ?? 0) / total : 0;
 
     private static RenderFragment RenderFavorite(string label, HomeFavorite? favorite) =>
         @<div class="home-favorite-item">
@@ -253,8 +296,8 @@ else
     /// Renders one line of a breakdown: its color, label and value, then for a share of a total its
     /// percentage and a gauge of that share. An average has no share: the line stops at its value.
     /// </summary>
-    private static RenderFragment RenderBreakdownRow(string colorClass, string label, string value, HomeBarSegment? segment, double? share) =>
-        @<li class="home-breakdown-row" style="@(segment is null ? null : $"--share: {segment.Width}")" title="@segment?.Tooltip">
+    private static RenderFragment RenderBreakdownRow(string colorClass, string label, string value, HomeBarSegment? segment, double? share, bool isEmpty = false) =>
+        @<li class="home-breakdown-row @(isEmpty ? "is-empty" : null)" style="@(segment is null ? null : $"--share: {segment.Width}")" title="@segment?.Tooltip">
             <span class="home-breakdown-label"><i class="home-breakdown-dot @colorClass" aria-hidden="true"></i>@label</span>
             <span class="home-breakdown-value">
                 @value

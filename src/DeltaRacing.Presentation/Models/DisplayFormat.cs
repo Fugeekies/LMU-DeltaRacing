@@ -156,6 +156,16 @@ public static class DisplayFormat
     }
 
     /// <summary>
+    /// Formats a time lost: <c>52.1 s</c> under a minute, then minutes and seconds (<c>1 min 16 s</c>).
+    /// </summary>
+    public static string TimeLost(TimeSpan time)
+    {
+        // Rounded first, so that 59.96 s reads "1 min 00 s" and not "60.0 s".
+        var seconds = Math.Round(time.TotalSeconds, 1, MidpointRounding.AwayFromZero);
+        return seconds < 60 ? $"{seconds.ToString("0.0", NumberFormat)} s" : Minutes(TimeSpan.FromSeconds(seconds));
+    }
+
+    /// <summary>
     /// Formats a duration in seconds as <c>h:mm</c>, hours not wrapping at 24.
     /// </summary>
     public static string Duration(double? seconds)
