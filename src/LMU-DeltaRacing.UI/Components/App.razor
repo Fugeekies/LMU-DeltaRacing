@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="@LMU_DeltaRacing.Presentation.Localization.UiLanguage.Current">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="icon" type="image/x-icon" href="@Assets["favicon.ico"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    @* The shared files first, then one file per page: between two rules of equal weight, the last one wins. *@
+    <link rel="stylesheet" href="@Assets["dashboard/base.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/layout.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/components.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/tables.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/filters.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/overview.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/home.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/my-races.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/race-details.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/race-notes.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/race-chart.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/lap-analysis.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/progression.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/rating.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/drivers-ranking.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/driving-profile.css"]" />
+    <link rel="stylesheet" href="@Assets["dashboard/settings.css"]" />
+    <link rel="stylesheet" href="@Assets["theme.css"]" />
+    <link rel="stylesheet" href="@Assets["LMU-DeltaRacing.UI.styles.css"]" />
+    <ImportMap />
+    @* Interactive like the pages: a static outlet would miss the titles rendered after the startup screen. *@
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["resizable-columns.js"]"></script>
+    <script src="@Assets["navigation-menu.js"]"></script>
+</body>
+
+</html>

@@ -8,7 +8,7 @@ Les décisions de fond ont chacune leur fichier dans `adr/` : [identité des ses
 - `Infrastructure` : parser XML LMU en flux (`XmlReader` : du journal d'événements `Stream`, seuls les contacts, limites de piste et pénalités sont gardés), dépôt en mémoire et watcher du dossier de résultats avec traitement séquentiel, retries sur les fichiers verrouillés et déduplication par chemin.
 - `Presentation` : calculs des vues (`*Presentation`), service de données (`DashboardDataService` : import initial, rechargement, watcher, fusions de pilotes, détection du pilote principal), écriture des réglages (`DashboardSettingsStore`) et détection du dossier de résultats (`ResultsDirectoryResolver`). Textes affichés dans `Resources/Texts.resx` (français) et ses traductions `Texts.en/de/it/es.resx`, lus par `Localization/Texts`, langue choisie par `Localization/UiLanguage` (et par `TextsLocalizer`, `IStringLocalizer<Texts>` des pages Razor).
 - `UI` : Dashboard Blazor interactif local : composants Razor alimentés par `Presentation` (les pages dérivent de `DashboardPage`, qui suit l'état du service, et affichent chargement et erreur via `ResultsGate`), sélecteur de dossier Windows et géométrie des graphiques SVG (Progression, déroulé de la course, temps au tour : `LapTimesChartLayout`).
-- `tests/` : un projet MSTest + FluentAssertions par projet de `src/`, et `DeltaRacing.Architecture.Tests`, qui échoue si une couche dépend d'une autre dans le mauvais sens ; les benchmarks sont dans `benchmarks/DeltaRacing.Benchmarks`.
+- `tests/` : un projet MSTest + FluentAssertions par projet de `src/`, et `LMU-DeltaRacing.Architecture.Tests`, qui échoue si une couche dépend d'une autre dans le mauvais sens ; les benchmarks sont dans `benchmarks/LMU-DeltaRacing.Benchmarks`.
 
 ## Flux de données
 1. Le parser consomme un `Stream` XML LMU via la couche `Application` pour garantir l'indépendance du système de fichiers.
@@ -27,7 +27,7 @@ L'application utilise le système de logging standard de .NET (`Microsoft.Extens
 ## Stratégie de Performance & Tests de Charge
 
 Pour garantir la fluidité sur de gros volumes d'historiques (par exemple des centaines de fichiers XML de course) :
-- Une suite MSTest dédiée (`benchmarks/DeltaRacing.Benchmarks`) mesure le parser, la chaîne d'import et les calculs de chaque page (voir [Benchmarks](#benchmarks)).
+- Une suite MSTest dédiée (`benchmarks/LMU-DeltaRacing.Benchmarks`) mesure le parser, la chaîne d'import et les calculs de chaque page (voir [Benchmarks](#benchmarks)).
 - La CI lance une série courte sur chaque PR prête et sur `main` ; le rapport est dans le résumé du run. Seule une PR qui vise les performances committe un rapport dans `docs/benchmarks/` (décision du 28/12/2026).
 - Un test verrouille le parsing des 342 fixtures par une empreinte SHA-256 de toutes les valeurs lues : une optimisation du parser ne peut pas changer silencieusement les données.
 - [Rapport général du 10/11/2026](benchmarks/2026-11-10-rapport-general.md) : dernier rapport complet à l'ancien format.
@@ -55,13 +55,13 @@ Le dashboard Blazor est la seule interface de l'application : la console Spectre
 
 ## Benchmarks
 
-Le projet MSTest dédié `benchmarks/DeltaRacing.Benchmarks` mesure quatre parties :
+Le projet MSTest dédié `benchmarks/LMU-DeltaRacing.Benchmarks` mesure quatre parties :
 - **Parsing de XML synthétiques** : 109 500 sessions en mémoire par défaut (10 courses/jour × 3 phases × 365 jours × 10 ans), mesurées par lots de 300, chaque session analysée étant libérée avant la suivante, puis des lots de 10 à 5 000 fichiers créés dans le répertoire temporaire et supprimés à la fin.
 - **Opérations de « Mes courses »** : tri, groupement et filtres sur 1 000 à 50 000 lignes synthétiques.
 - **Chaîne d'import sur les fichiers réels** (catégorie `Import`) : parsing de fichiers médians et des plus gros par type de session, import disque fichier par fichier, et chargement complet de `DashboardDataService` (sans ou avec essais, avec fusions, avec le journal JSON du dashboard), sur les 342 fixtures puis sur 5 copies.
 - **Calculs des vues** (catégorie `Views`) : calculs de chaque page sur l'historique réel répété ×1, ×10 et ×50.
 
-Chaque mesure est préchauffée ; elle donne la médiane, le P95, le minimum et la mémoire allouée par tous les threads. Chaque série écrit ses mesures dans `benchmarks/DeltaRacing.Benchmarks/artifacts/mesures-<série>.json`, au format commun de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/actions/benchmark-report), dont l'action `benchmark-report` fait le même rapport pour tous les projets :
+Chaque mesure est préchauffée ; elle donne la médiane, le P95, le minimum et la mémoire allouée par tous les threads. Chaque série écrit ses mesures dans `benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/mesures-<série>.json`, au format commun de [CI-Tools](https://github.com/Fugeekies/CI-Tools/tree/main/actions/benchmark-report), dont l'action `benchmark-report` fait le même rapport pour tous les projets :
 - **Série courte** (catégorie `Short`), lancée par la CI : fichiers réels une seule fois, calculs des vues ×1 et ×10.
 - **Série longue** (catégorie `Load`), à la main : les quatre parties en entier.
 

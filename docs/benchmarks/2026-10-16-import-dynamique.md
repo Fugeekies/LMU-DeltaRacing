@@ -21,5 +21,5 @@ Les durées correspondent à deux exécutions locales du test et ne sont pas une
 ## Reproduction
 
 ```powershell
-dotnet test tests\DeltaRacing.Infrastructure.Tests --filter "FullyQualifiedName~ResultsDirectoryWatcherTests" --logger "console;verbosity=detailed"
+dotnet test tests\LMU-DeltaRacing.Infrastructure.Tests --filter "FullyQualifiedName~ResultsDirectoryWatcherTests" --logger "console;verbosity=detailed"
 ```

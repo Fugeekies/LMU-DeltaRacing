@@ -34,14 +34,14 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore dependencies
-        run: dotnet restore DeltaRacing.slnx
+        run: dotnet restore LMU-DeltaRacing.slnx
 
       - name: Build
-        run: dotnet build DeltaRacing.slnx -c Release --no-restore
+        run: dotnet build LMU-DeltaRacing.slnx -c Release --no-restore
 
       # Every test project of the solution: the benchmarks are only started on their own project (job below).
       - name: Test
-        run: dotnet test DeltaRacing.slnx -c Release --no-build --logger trx --results-directory TestResults
+        run: dotnet test LMU-DeltaRacing.slnx -c Release --no-build --logger trx --results-directory TestResults
 
       - name: Upload test results
         if: failure()
@@ -66,10 +66,10 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Short series of benchmarks
-        run: dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Short" --logger "console;verbosity=detailed"
+        run: dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Short" --logger "console;verbosity=detailed"
 
       # Same report in every project: shown on the run's summary page and kept as an artifact.
       - name: Performance report
         uses: Fugeekies/CI-Tools/actions/benchmark-report@v2
         with:
-          file: benchmarks/DeltaRacing.Benchmarks/artifacts/mesures-short.json
+          file: benchmarks/LMU-DeltaRacing.Benchmarks/artifacts/mesures-short.json

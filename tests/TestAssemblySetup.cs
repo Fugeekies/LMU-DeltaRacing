@@ -1,6 +1,6 @@
-using DeltaRacing.Presentation.Localization;
+using LMU_DeltaRacing.Presentation.Localization;
 
-namespace DeltaRacing.Tests;
+namespace LMU_DeltaRacing.Tests;
 
 /// <summary>
 /// Runs the tests with the French interface, the language of reference of the expected texts,

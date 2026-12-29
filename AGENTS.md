@@ -7,14 +7,14 @@ Ce fichier est la **source unique** des instructions pour les agents IA : GitHub
 ## Commandes
 
 ```powershell
-dotnet build DeltaRacing.slnx
-dotnet test DeltaRacing.slnx        # tous les tests, sans les benchmarks
-dotnet test tests/DeltaRacing.Presentation.Tests --filter "FullyQualifiedName~MyRacesPresentationTests"
-dotnet run --project src/DeltaRacing.UI/DeltaRacing.UI.csproj        # ouvre le navigateur sur deltaracing.localhost:<port aléatoire> (serveur limité à 127.0.0.1)
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Short"   # benchmarks, série courte (celle de la CI)
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Load"   # série longue (éviter sauf demande)
-dotnet test benchmarks/DeltaRacing.Benchmarks/DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"   # calculs des vues seuls (TestCategory=Import : chaîne d'import)
-dotnet publish src/DeltaRacing.UI/DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 -o publish_output
+dotnet build LMU-DeltaRacing.slnx
+dotnet test LMU-DeltaRacing.slnx        # tous les tests, sans les benchmarks
+dotnet test tests/LMU-DeltaRacing.Presentation.Tests --filter "FullyQualifiedName~MyRacesPresentationTests"
+dotnet run --project src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj        # ouvre le navigateur sur deltaracing.localhost:<port aléatoire> (serveur limité à 127.0.0.1)
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Short"   # benchmarks, série courte (celle de la CI)
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release -p:BenchmarkYears=2 --filter "TestCategory=Load"   # série longue (éviter sauf demande)
+dotnet test benchmarks/LMU-DeltaRacing.Benchmarks/LMU-DeltaRacing.Benchmarks.csproj -c Release --filter "TestCategory=Views" --logger "console;verbosity=detailed"   # calculs des vues seuls (TestCategory=Import : chaîne d'import)
+dotnet publish src/LMU-DeltaRacing.UI/LMU-DeltaRacing.UI.csproj -c Release -p:PublishProfile=win-x64 -o publish_output
 ```
 
 `dotnet test` sur la solution ne lance pas les benchmarks : ils se lancent sur leur propre projet.
@@ -23,13 +23,13 @@ dotnet publish src/DeltaRacing.UI/DeltaRacing.UI.csproj -c Release -p:PublishPro
 
 | Projet | Rôle |
 |---|---|
-| `src/DeltaRacing.Domain` | Entités immuables `Session`, `Driver`, `Lap`, `Sector`, `SessionEvent` (contacts, limites de piste et pénalités du `Stream`), sans dépendance. `Session.Kind` (essais/qualif/course) et `Driver.BestLap` calculés à la création. |
-| `src/DeltaRacing.Application` | Contrats (`IResultXmlParser`, `ISessionRepository`, `ISessionImportService`), `SessionImportService` (retries sur fichier verrouillé). |
-| `src/DeltaRacing.Infrastructure` | `XmlResultParser` (en flux, `XmlReader`), `InMemorySessionRepository`, `ResultsDirectoryWatcher` (`FileSystemWatcher` + `Channel`, déduplication par chemin). |
-| `src/DeltaRacing.Presentation` | Code métier des vues, séparé des composants Razor pour être testé sans l'UI. `Services/DashboardDataService` (hosted service : import initial, watcher, état partagé via `StateChanged`), `DashboardSettingsStore` (écriture des réglages), `RaceNotesStore` (notes de course), `ResultsDirectoryResolver`. Calculs des vues dans `Models/<Page>/*Presentation.cs` (`Home`, `MyRaces`, `Progression`, `RaceDetails`, `Laps`, `Rating`…) ; ce que plusieurs pages partagent est directement dans `Models/`. |
-| `src/DeltaRacing.UI` | Blazor Server : composants Razor, `WindowsFolderPicker`, géométrie du graphique Progression (`ProgressionChartLayout`), vérification de la dernière release (`UpdateCheckService`, version dans `ApplicationVersion`). |
-| `tests/DeltaRacing.<Projet>.Tests` | MSTest + FluentAssertions, un projet de tests par projet de `src/`. `tests/DeltaRacing.Architecture.Tests` vérifie le sens des dépendances entre couches et la cohérence du guide utilisateur. |
-| `benchmarks/DeltaRacing.Benchmarks` | Parser (synthétique et fichiers réels), chargement complet, calculs de chaque page ×1/×10/×50 ; mesures dans `artifacts/mesures-<série>.json`, au format commun de CI-Tools (`benchmark-report`). |
+| `src/LMU-DeltaRacing.Domain` | Entités immuables `Session`, `Driver`, `Lap`, `Sector`, `SessionEvent` (contacts, limites de piste et pénalités du `Stream`), sans dépendance. `Session.Kind` (essais/qualif/course) et `Driver.BestLap` calculés à la création. |
+| `src/LMU-DeltaRacing.Application` | Contrats (`IResultXmlParser`, `ISessionRepository`, `ISessionImportService`), `SessionImportService` (retries sur fichier verrouillé). |
+| `src/LMU-DeltaRacing.Infrastructure` | `XmlResultParser` (en flux, `XmlReader`), `InMemorySessionRepository`, `ResultsDirectoryWatcher` (`FileSystemWatcher` + `Channel`, déduplication par chemin). |
+| `src/LMU-DeltaRacing.Presentation` | Code métier des vues, séparé des composants Razor pour être testé sans l'UI. `Services/DashboardDataService` (hosted service : import initial, watcher, état partagé via `StateChanged`), `DashboardSettingsStore` (écriture des réglages), `RaceNotesStore` (notes de course), `ResultsDirectoryResolver`. Calculs des vues dans `Models/<Page>/*Presentation.cs` (`Home`, `MyRaces`, `Progression`, `RaceDetails`, `Laps`, `Rating`…) ; ce que plusieurs pages partagent est directement dans `Models/`. |
+| `src/LMU-DeltaRacing.UI` | Blazor Server : composants Razor, `WindowsFolderPicker`, géométrie du graphique Progression (`ProgressionChartLayout`), vérification de la dernière release (`UpdateCheckService`, version dans `ApplicationVersion`). |
+| `tests/LMU-DeltaRacing.<Projet>.Tests` | MSTest + FluentAssertions, un projet de tests par projet de `src/`. `tests/LMU-DeltaRacing.Architecture.Tests` vérifie le sens des dépendances entre couches et la cohérence du guide utilisateur. |
+| `benchmarks/LMU-DeltaRacing.Benchmarks` | Parser (synthétique et fichiers réels), chargement complet, calculs de chaque page ×1/×10/×50 ; mesures dans `artifacts/mesures-<série>.json`, au format commun de CI-Tools (`benchmark-report`). |
 | `packaging/windows/` | `installer.iss` (Inno Setup). |
 | `scripts/` | `Prepare-PackageAssets.ps1` (anonymisation des fixtures), `Repair-StreamNames.ps1` (noms du `Stream` des fixtures), `Test-PublishedApp.ps1`. |
 | `docs/` | `architecture.md`, `development.md`, `roadmap.md`, `adr/` (décisions, une par fichier numéroté ; une nouvelle remplace l'ancienne), `domain/` (`driver-rating.md`, `lmu-xml-format.md`), `design/` (`design-system.md`, une spécification par écran dans `screens/`), guide utilisateur `guide/<langue>/` (en, fr, de, it, es), `benchmarks/`. |
@@ -46,7 +46,7 @@ Points d'attention :
 - `UpdateCheckService` envoie la **seule requête sortante** de l'application (dernier tag GitHub, désactivable par `LMU:CheckForUpdates`). Aucune autre donnée ne quitte le PC : aucune donnée n'est collectée. La version vient de `-p:Version` à la publication ; un build local reste en `0.0.0-dev`.
 - Le parser est verrouillé par l'empreinte SHA-256 des 342 fixtures (`XmlResultParserTests`) : ne mettre à jour la référence qu'après avoir vérifié et justifié la différence.
 - `src/Directory.Build.props` traite les avertissements comme des erreurs et exige la documentation `///` des membres publics.
-- Les projets s'appellent `DeltaRacing.*`, mais l'exécutable reste `LMU-DeltaRacing.UI.exe` (`AssemblyName` du projet UI) : les raccourcis, la signature et les mises à jour en dépendent. Ne pas le renommer.
+- Les projets s'appellent `LMU-DeltaRacing.*` et leurs namespaces C# `LMU_DeltaRacing.*`, mais l'exécutable reste `LMU-DeltaRacing.UI.exe` (`AssemblyName` du projet UI) : les raccourcis, la signature et les mises à jour en dépendent. Ne pas le renommer.
 - Versions des paquets : `Directory.Packages.props` seulement, jamais dans un `.csproj`.
 
 ## Format XML LMU
