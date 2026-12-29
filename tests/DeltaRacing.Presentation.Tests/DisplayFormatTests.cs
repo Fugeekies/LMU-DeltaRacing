@@ -49,6 +49,18 @@ public sealed class DisplayFormatTests
         DisplayFormat.Minutes(TimeSpan.FromSeconds(42)).Should().Be("42 s");
     }
 
+    /// <summary>
+    /// Verifies that a time lost keeps its tenths under a minute only, and never reads "60.0 s".
+    /// </summary>
+    [TestMethod]
+    public void Time_lost_keeps_its_tenths_under_a_minute()
+    {
+        DisplayFormat.TimeLost(TimeSpan.FromSeconds(2.94)).Should().Be("2.9 s");
+        DisplayFormat.TimeLost(TimeSpan.FromSeconds(59.94)).Should().Be("59.9 s");
+        DisplayFormat.TimeLost(TimeSpan.FromSeconds(59.96)).Should().Be("1 min 00 s");
+        DisplayFormat.TimeLost(TimeSpan.FromSeconds(76.8)).Should().Be("1 min 16 s");
+    }
+
     [TestMethod]
     public void Positions_use_french_ordinals()
     {

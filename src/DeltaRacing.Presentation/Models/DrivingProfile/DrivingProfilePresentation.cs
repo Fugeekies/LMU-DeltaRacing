@@ -160,12 +160,12 @@ public static class DrivingProfilePresentation
 
         if (cost.MedianLossPerContactLap is { } medianLoss)
         {
-            takeaways.Add(Texts.Format("DrivingProfile.TakeawayMedianLoss", FormatSeconds(medianLoss)));
+            takeaways.Add(Texts.Format("DrivingProfile.TakeawayMedianLoss", DisplayFormat.TimeLost(medianLoss)));
         }
 
         if (cost.CostliestCircuit is { } circuit)
         {
-            takeaways.Add(Texts.Format("DrivingProfile.TakeawayCircuit", circuit, FormatSeconds(cost.CostliestCircuitLost)));
+            takeaways.Add(Texts.Format("DrivingProfile.TakeawayCircuit", circuit, DisplayFormat.TimeLost(cost.CostliestCircuitLost)));
         }
 
         if (cost.ContactsWithDamage > 0)
@@ -180,9 +180,6 @@ public static class DrivingProfilePresentation
 
         return takeaways;
     }
-
-    private static string FormatSeconds(TimeSpan time) =>
-        time.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Returns the sector holding most contacts away from the start, when there are enough of them
@@ -231,7 +228,8 @@ public static class DrivingProfilePresentation
         results
             .GroupBy(label, StringComparer.OrdinalIgnoreCase)
             .Select(group => CreateRow(group.Key, group.ToArray()))
-            .OrderByDescending(row => row.Rates.Laps)
+            .OrderByDescending(row => row.TimeLost)
+            .ThenByDescending(row => row.Rates.Laps)
             .ThenBy(row => row.Label, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -270,8 +268,8 @@ public static class DrivingProfilePresentation
 /// <param name="Race">The driver's races.</param>
 /// <param name="Qualifying">The driver's qualifying sessions.</param>
 /// <param name="OthersQualifying">The other drivers of these qualifying sessions.</param>
-/// <param name="ByCategory">The driver's sessions by category, most driven first.</param>
-/// <param name="ByCircuit">The driver's sessions by circuit, most driven first.</param>
+/// <param name="ByCategory">The driver's sessions by category, the ones costing the most time first.</param>
+/// <param name="ByCircuit">The driver's sessions by circuit, the ones costing the most time first.</param>
 /// <param name="Cost">What the incidents of the driver's races cost them.</param>
 /// <param name="RecentRaces">The latest races, most recent first.</param>
 /// <param name="Opponents">The opponents most often touched, most frequent first.</param>

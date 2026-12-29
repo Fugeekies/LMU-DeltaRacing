@@ -705,19 +705,19 @@
     <value>DATE</value>
   </data>
   <data name="DrivingProfile.MostHitDrivers" xml:space="preserve">
-    <value>Pilotes que vous touchez le plus</value>
+    <value>PILOTES QUE VOUS TOUCHEZ LE PLUS</value>
   </data>
   <data name="DrivingProfile.NoVehicleContact" xml:space="preserve">
     <value>Aucun contact avec une voiture.</value>
   </data>
   <data name="DrivingProfile.ObstaclesTitle" xml:space="preserve">
-    <value>Obstacles</value>
+    <value>OBSTACLES</value>
   </data>
   <data name="DrivingProfile.NoObstacleContact" xml:space="preserve">
     <value>Aucun contact avec un obstacle.</value>
   </data>
   <data name="DrivingProfile.PenaltyReasons" xml:space="preserve">
-    <value>Motifs de pénalité</value>
+    <value>MOTIFS DE PÉNALITÉ</value>
   </data>
   <data name="DrivingProfile.NoPenalty" xml:space="preserve">
     <value>Aucune pénalité.</value>
@@ -744,7 +744,28 @@
     <value>Vos {0} dernières courses</value>
   </data>
   <data name="DrivingProfile.Others" xml:space="preserve">
-    <value>Autres pilotes : {0} · {1} au total</value>
+    <value>Autres</value>
+  </data>
+  <data name="DrivingProfile.PercentFewer" xml:space="preserve">
+    <value>{0} % de moins</value>
+  </data>
+  <data name="DrivingProfile.PercentMore" xml:space="preserve">
+    <value>{0} % de plus</value>
+  </data>
+  <data name="DrivingProfile.More" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="DrivingProfile.ThanOthers" xml:space="preserve">
+    <value>que les autres</value>
+  </data>
+  <data name="DrivingProfile.SameAsOthers" xml:space="preserve">
+    <value>Autant que les autres</value>
+  </data>
+  <data name="DrivingProfile.Total" xml:space="preserve">
+    <value>{0} au total</value>
+  </data>
+  <data name="DrivingProfile.You" xml:space="preserve">
+    <value>Vous</value>
   </data>
   <data name="DrivingProfile.Sector" xml:space="preserve">
     <value>Secteur {0}</value>
@@ -1560,10 +1581,10 @@
     <value>{0} % de vos contacts arrivent au départ ou au premier tour.</value>
   </data>
   <data name="DrivingProfile.TakeawayMedianLoss" xml:space="preserve">
-    <value>Un tour avec contact vous coûte {0} s en médiane.</value>
+    <value>Un tour avec contact vous coûte {0} en médiane.</value>
   </data>
   <data name="DrivingProfile.TakeawayCircuit" xml:space="preserve">
-    <value>{0} est le circuit qui vous coûte le plus : {1} s perdues sur les tours avec contact.</value>
+    <value>{0} est le circuit qui vous coûte le plus : {1} perdues sur les tours avec contact.</value>
   </data>
   <data name="DrivingProfile.TakeawayDamage.One" xml:space="preserve">
     <value>{0} contact a endommagé votre voiture.</value>
