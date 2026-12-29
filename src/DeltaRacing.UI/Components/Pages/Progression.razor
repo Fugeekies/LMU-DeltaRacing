@@ -433,11 +433,23 @@ else
             </p>
             @* The row of the plotted value is highlighted: it is the point drawn on the line. *@
             <dl>
-                <div class="@(settings.Aggregate == ProgressionAggregate.Min ? "is-plotted" : null)"><dt>@T["Progression.Min"]</dt><dd>@ProgressionChartLayout.FormatTime(point.Min)</dd></div>
-                <div class="@(settings.Aggregate == ProgressionAggregate.Average ? "is-plotted" : null)"><dt>@T["Progression.Average"]</dt><dd>@ProgressionChartLayout.FormatTime(point.Average)</dd></div>
-                <div class="@(settings.Aggregate == ProgressionAggregate.Max ? "is-plotted" : null)"><dt>@T["Progression.Max"]</dt><dd>@ProgressionChartLayout.FormatTime(point.Max)</dd></div>
+                @RenderValue(T["Progression.Min"], point.Min, ProgressionAggregate.Min)
+                @RenderValue(T["Progression.Average"], point.Average, ProgressionAggregate.Average)
+                @RenderValue(T["Progression.Max"], point.Max, ProgressionAggregate.Max)
                 <div><dt>@T["Progression.Sessions"]</dt><dd>@point.SessionCount</dd></div>
             </dl>
+        </div>;
+
+    private RenderFragment RenderValue(string label, TimeSpan value, ProgressionAggregate aggregate) =>
+        @<div class="@(settings.Aggregate == aggregate ? "is-plotted" : null)">
+            <dt>
+                @label
+                @if (settings.Aggregate == aggregate)
+                {
+                    <span class="plotted-mark">· @T["Progression.Plotted"]</span>
+                }
+            </dt>
+            <dd>@ProgressionChartLayout.FormatTime(value)</dd>
         </div>;
 
     private static RenderFragment RenderGain(TimeSpan? gain) =>

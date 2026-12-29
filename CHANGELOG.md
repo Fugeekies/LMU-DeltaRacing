@@ -92,6 +92,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Dashboard : le logo Delta Racing remplace la case « LMU » du bandeau de navigation, suivi du nom « LMU DELTARACING » (logo seul sous 1480 px de large).
 
 ### Fixed
+- Progression : le mot « tracée » du panneau de détail suit la langue de l'interface.
 - Page de présentation : l’icône de l’onglet est le logo DeltaRacing (`favicon.ico` de l’application) au lieu de l’icône par défaut du modèle Blazor ; ce `favicon.png`, que l’application n’utilisait plus, est supprimé.
 - Licence : `LICENSE` contient de nouveau le texte officiel complet de la GPL-3.0 (il était tronqué et précédé d’une ligne de copyright, et GitHub l’affichait « Other ») ; le copyright est en bas du README.
 - Analyse tour par tour : après un changement de course, la liste **Pilote** pouvait afficher un autre pilote que celui analysé ; elle montre de nouveau le pilote conservé (ou vous, s’il n’a pas couru cette course).

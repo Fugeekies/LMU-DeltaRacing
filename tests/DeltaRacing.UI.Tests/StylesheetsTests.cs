@@ -33,6 +33,16 @@ public sealed partial class StylesheetsTests
         loaded.SkipWhile(path => path != "theme.css").Should().Equal("theme.css", "LMU-DeltaRacing.UI.styles.css");
     }
 
+    [TestMethod]
+    public void Stylesheets_hold_no_text_to_translate()
+    {
+        var texts = Directory.EnumerateFiles(Path.Combine(ProjectRoot(), "wwwroot", "dashboard"), "*.css")
+            .SelectMany(file => GeneratedText().Matches(File.ReadAllText(file))
+                .Select(match => $"{Path.GetFileName(file)}: {match.Value}"));
+
+        texts.Should().BeEmpty("a text written in a stylesheet stays in one language: it belongs in Texts.resx");
+    }
+
     private static string[] LoadedStylesheets() =>
         StylesheetLink().Matches(File.ReadAllText(Path.Combine(ProjectRoot(), "Components", "App.razor")))
             .Select(match => match.Groups[1].Value)
@@ -40,6 +50,9 @@ public sealed partial class StylesheetsTests
 
     [GeneratedRegex("""rel="stylesheet" href="@Assets\["([^"]+)"\]""")]
     private static partial Regex StylesheetLink();
+
+    [GeneratedRegex("""content:\s*["'][^"']*\p{L}[^"']*["']""")]
+    private static partial Regex GeneratedText();
 
     private static string ProjectRoot()
     {

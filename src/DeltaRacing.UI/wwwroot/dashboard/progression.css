@@ -239,8 +239,7 @@
     color: var(--text);
 }
 
-.progression-detail-series dl > div.is-plotted dt::after {
-    content: " · tracée";
+.progression-detail-series .plotted-mark {
     color: var(--accent);
     font-size: 0.68rem;
 }
