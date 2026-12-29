@@ -301,8 +301,11 @@
   <data name="MyRaces.RaceBestLap" xml:space="preserve">
     <value>BESTE RENNRUNDE</value>
   </data>
-  <data name="MyRaces.RaceDelta" xml:space="preserve">
-    <value>RENNEN DELTA (n-1)</value>
+  <data name="MyRaces.Gap" xml:space="preserve">
+    <value>ABSTAND (n-1)</value>
+  </data>
+  <data name="MyRaces.BestRaceLap" xml:space="preserve">
+    <value>beste Rennrunde</value>
   </data>
   <data name="MyRaces.Laps" xml:space="preserve">
     <value>RUNDEN</value>
@@ -312,9 +315,6 @@
   </data>
   <data name="MyRaces.QualifyingBestLap" xml:space="preserve">
     <value>BESTE QUALIFYING-RUNDE</value>
-  </data>
-  <data name="MyRaces.QualifyingDelta" xml:space="preserve">
-    <value>QUALIFYING DELTA (n-1)</value>
   </data>
   <data name="MyRaces.TrackHistory" xml:space="preserve">
     <value>Historie von {0}</value>

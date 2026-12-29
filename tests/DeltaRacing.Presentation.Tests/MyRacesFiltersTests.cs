@@ -77,6 +77,54 @@ public sealed class MyRacesFiltersTests
                 ("GT4", 2));
     }
 
+    /// <summary>
+    /// Verifies that the rows are split by category without changing their order.
+    /// </summary>
+    [TestMethod]
+    public void GroupByCategory_keeps_the_order_of_the_rows()
+    {
+        var records = new[] { Record("Spa", "LMGT3", day: 1), Record("Spa", "Hypercar", day: 2), Record("Spa", "LMGT3", day: 3) };
+
+        var groups = MyRacesFilters.GroupByCategory(records);
+
+        groups.Select(group => group.Category).Should().Equal("Hypercar", "LMGT3");
+        groups[1].Records.Select(record => record.StartedAt.Day).Should().Equal(3, 1);
+    }
+
+    /// <summary>
+    /// Verifies that a category counts its races and keeps their best lap: a qualifying session
+    /// without a race is not a race, and its lap is not a race lap.
+    /// </summary>
+    [TestMethod]
+    public void GroupByCategory_counts_the_races_and_finds_their_best_lap()
+    {
+        var records = new[]
+        {
+            Record("Spa", "LMGT3") with { RaceSessionId = Guid.NewGuid(), RaceTime = TimeSpan.FromSeconds(140) },
+            Record("Spa", "LMGT3") with { RaceSessionId = Guid.NewGuid(), RaceTime = TimeSpan.FromSeconds(138.5) },
+            Record("Spa", "LMGT3") with { RaceSessionId = Guid.NewGuid() },
+            Record("Spa", "LMGT3") with { QualifyingSessionId = Guid.NewGuid(), QualifyingTime = TimeSpan.FromSeconds(130) }
+        };
+
+        var group = MyRacesFilters.GroupByCategory(records).Should().ContainSingle().Subject;
+
+        group.Races.Should().Be(3);
+        group.BestRaceLap.Should().Be(TimeSpan.FromSeconds(138.5));
+    }
+
+    /// <summary>
+    /// Verifies that a category with only qualifying sessions has no race and no best race lap.
+    /// </summary>
+    [TestMethod]
+    public void GroupByCategory_gives_no_best_lap_without_a_race()
+    {
+        var group = MyRacesFilters.GroupByCategory([Record("Spa", "LMP2") with { QualifyingSessionId = Guid.NewGuid() }])
+            .Should().ContainSingle().Subject;
+
+        group.Races.Should().Be(0);
+        group.BestRaceLap.Should().BeNull();
+    }
+
     private static MyRaceRecord Record(string venue, string category, int day = 1) =>
         new(venue, venue, $"Event {venue}", new DateTimeOffset(2026, 1, day, 20, 0, 0, TimeSpan.Zero), category, "Car",
             null, null, null, null, null, null, null);

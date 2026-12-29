@@ -145,6 +145,17 @@
     gap: 0.9rem;
 }
 
+.category-separator-facts {
+    color: var(--muted);
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+
+.category-separator-facts strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
 .category-separator-link {
     color: var(--text);
     font-size: 0.7rem;
@@ -183,6 +194,15 @@
 .note-marker {
     margin-left: 0.35rem;
     cursor: help;
+}
+
+/* Keeps the details button in view on narrower windows. */
+@media (max-width: 1250px) {
+    .races-table th,
+    .races-table td {
+        padding-right: 0.4rem;
+        padding-left: 0.4rem;
+    }
 }
 
 /* The link of each row of my races to its event in race details. */

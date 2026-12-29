@@ -56,6 +56,7 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - CI : workflow « Checks », qui appelle les contrôles communs de [CI-Tools](https://github.com/Fugeekies/CI-Tools) (secrets dans tout l'historique, erreurs dans les workflows).
 
 ### Changed
+- Mes courses : neuf colonnes au lieu de douze. L'écart avec la session précédente s'affiche sous chaque meilleur tour, et la ligne de chaque catégorie donne le nombre de courses et le meilleur tour en course. Le bouton **Détail →** reste visible dès 1100 px de large.
 - Styles de l'interface rangés par page dans `wwwroot/dashboard/`, sans changement à l'écran.
 - Accueil : chaque tuile du **Palmarès** liste toutes les catégories roulées, dans le même ordre ; celles sans résultat sont grisées.
 - Dépôt rangé selon la structure commune à tous les projets : projets renommés `DeltaRacing.*`, un projet de tests par couche et des tests d'architecture, versions des paquets dans `Directory.Packages.props`, installeur dans `packaging/windows/`, documentation dans `docs/domain/`, `docs/design/` et `docs/adr/`. L'application, son exécutable, l'installeur et les réglages gardent leur nom et leur emplacement.
